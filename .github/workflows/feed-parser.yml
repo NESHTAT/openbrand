@@ -1,0 +1,36 @@
+name: OpenBrand — парсер лент
+on:
+  pull_request:
+    paths:
+      - rust/collector/**
+      - sgk/collectors/**
+      - tests/check_openbrand.py
+      - .github/workflows/feed-parser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+      - working-directory: rust/collector
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --locked --release
+      - name: Проверка источников в двух режимах
+        run: |
+          for parser in "" "$PWD/rust/collector/target/release/openbrand-feed"; do
+            OB_FEED_PARSER="$parser" uv run --locked --managed-python --python 3.12.16 python -m unittest \
+              tests.check_openbrand.Platform.test_ssrf_and_rss \
+              tests.check_openbrand.Platform.test_inline_feed_content \
+              tests.check_openbrand.Platform.test_search_rss_and_json_feed
+          done
