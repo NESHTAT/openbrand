@@ -4307,6 +4307,8 @@ class Platform(unittest.TestCase):
             self.assertEqual(detail["totals"]["mentions"], 2)
             self.assertEqual([s["url"] for s in detail["runs"][0]["result"]["sources"]], urls)
             self.assertCountEqual(calls, urls * 3)
+            self.post(path, action="pause", version=1)
+            self.post(path, action="delete", version=1)
 
         with (
             patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
