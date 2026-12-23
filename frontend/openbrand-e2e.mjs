@@ -227,6 +227,20 @@ try {
   await expect(page.getByLabel(/Разрешён публичный сбор/).last()).not.toBeChecked();
   await expect(page.getByRole("button",{name:"В черновике"})).toBeDisabled();
   await expect(page.getByRole("button",{name:"Проверить источники"})).toBeDisabled();
+  await page.route("**/api/v1/openbrand/sources/evaluate",route=>route.fulfill({json:{
+    evaluated:4,unique_matches:2,ranking:[0],sources:[
+      {slot:0,status:"evaluated",url:"https://news.example/feed",evaluated:4,matched:3,groups:2,
+       useful_rate:0.5,additional:2,overlap:0,rejected:{context:1},examples:[{excerpt:"Мастерская открыла выставку"}]},
+      {slot:1,status:"skipped",url:"https://news.example/feed.json",reason:"unapproved"}
+    ]
+  }}));
+  await page.getByLabel(/Разрешён публичный сбор/).first().check();
+  await page.getByRole("button",{name:"Проверить источники"}).press("Enter");
+  await expect(page.getByText(/Доля новых: 50%/)).toBeVisible();
+  await expect(page.getByText(/перепечаток внутри источника: 1/)).toBeVisible();
+  await page.getByText("Примеры совпадений",{exact:true}).press("Enter");
+  await expect(page.getByText("Мастерская открыла выставку",{exact:true})).toBeVisible();
+  await page.unroute("**/api/v1/openbrand/sources/evaluate");
   await page.unroute("**/api/v1/openbrand/research");
   await click("Проекты");
   await click("Новый проект");

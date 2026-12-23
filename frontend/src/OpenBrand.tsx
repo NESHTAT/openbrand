@@ -902,6 +902,10 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
                     <span>Дубли: <b>{rate(result.duplicate_rate)}</b></span>
                     <span>Доступность: <b>{rate(result.source_rate)}</b></span>
                   </div>
+                  {result.signal?.likely_reprints>0&&<p>
+                    Возможных перепечаток: <b>{result.signal.likely_reprints}</b> · Групп текстов: <b>{result.signal.distinct_texts}</b>.
+                    {result.signal.reprint_driven&&" Без похожих текстов рост не достиг порога всплеска."}
+                  </p>}
                   <p>
                     Время:{" "}
                     {result.elapsed_ms} мс · Задержка:{" "}

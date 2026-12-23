@@ -10,6 +10,8 @@ from lxml import html
 
 def candidates(page,origin):
     root=html.fromstring(page,parser=html.HTMLParser(encoding="utf-8",no_network=True))
+    sections = {}
+    site = urlsplit(origin).hostname
     for node in root.xpath('//a[@href]|//link[@href]'):
         try:
             raw=urljoin(origin,node.get("href"))
@@ -20,6 +22,17 @@ def candidates(page,origin):
         path=p.path.rstrip("/")
         if re.search(r"/(?:share|sharer|login|joinchat|add|intent)(?:/|$)",path,re.IGNORECASE):continue
         mime = node.get("type", "").partition(";")[0].strip().lower()
+        if p.hostname == site and not p.query and raw != origin:
+            if re.fullmatch(r"/(?:(?:ru|en)/)?(?:news|novosti|press|press-center|press-releases|blog|media)(?:/news)?", path, re.I):
+                sections.setdefault(p._replace(fragment="").geturl(), "Раздел новостей · требуется проверка страницы")
+            if re.search(r"\.xml$", path, re.I) and re.search(
+                r"\b(?:rss|atom)\b", node.get("title") or node.text_content(), re.I
+            ):
+                yield p._replace(fragment="").geturl(), "RSS · требуется проверка ленты"
+                continue
+        if p.hostname == site and re.fullmatch(r"feed=(?:rss2?|atom)", p.query, re.I):
+            yield p._replace(fragment="").geturl(), "RSS · требуется проверка ленты"
+            continue
         if p.hostname == urlsplit(origin).hostname and (
             mime == "application/feed+json" or path.lower().endswith("/feed.json")
         ):
@@ -33,3 +46,6 @@ def candidates(page,origin):
             method="API / публичная страница / поставщик · доступ не проверен"
         else:continue
         yield p.scheme+"://"+p.hostname+path,method
+    for url, method in sections.items():
+        if url != origin:
+            yield url, method

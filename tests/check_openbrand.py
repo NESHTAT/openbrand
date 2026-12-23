@@ -4395,6 +4395,59 @@ class Platform(unittest.TestCase):
         self.assertEqual(result["ranking"], [3, 4])
         self.assertTrue(all(s["partial"] and s["evaluated"] == 2 for s in items[3:5]))
 
+    def test_news_sections_and_feeds(self):
+        source = {"kind": "http", "url": "https://press.example/", "approved": True, "channel": "official"}
+        page = b"""<a href="/ru/news/">News</a><a href="/ru/news/#top">News</a>
+          <a href="/bulletin.xml">RSS 2.0</a><a href="/?feed=atom">Atom</a>
+          <a href="/catalog.xml">Products</a><a href="https://other.example/blog">Blog</a>
+          <a href="/news?private=1">Skip</a>"""
+        with (
+            patch.dict(os.environ, OB_DIRECTORY_URL="", OB_SEARCH_RSS_URL=""),
+            patch("apps.api.openbrand.fetch_html", return_value=page) as read,
+        ):
+            result = self.post("/api/v1/openbrand/sources?explain=true", subject="Вектор", sources=[source])
+        read.assert_called_once_with(source["url"], 500000)
+        found = result["sources"][1:]
+        self.assertEqual([s["url"] for s in found], [source["url"] + path for path in
+                         ("bulletin.xml", "?feed=atom", "ru/news/")])
+        self.assertEqual([s["kind"] for s in found], ["rss", "rss", "http"])
+        self.assertEqual(found[-1]["channel"], "official")
+        self.assertFalse(any(s["approved"] or s["allow_ai"] for s in found))
+
+    def test_reprint_ranking_and_signals(self):
+        from datetime import UTC, datetime, timedelta
+        from apps.api.signals import Breakdown, assess
+
+        text = ("Вектор открыл новый склад в Перми для доставки товаров по Уралу. "
+                "Первые поставки в магазины города начнутся утром в понедельник. "
+                "Перевозчики уже получили график работы и согласовали маршруты на ближайшую неделю.")
+        urls = ["https://press.example/" + path for path in ("a", "b", "c")]
+        sources = [{"kind": "api", "approved": True, "url": url} for url in urls]
+        data = [[text, "Новости. " + text], [text + " Подробности."], [text + " 12", text + " 13"]]
+        with (
+            patch.dict(os.environ, RSS_HOSTS="press.example"),
+            patch("sgk.collectors.openbrand.fetch_feed",
+                  side_effect=[json.dumps([{"body": t} for t in batch]) for batch in data]),
+        ):
+            report = self.post("/api/v1/openbrand/sources/evaluate", subject="Вектор", sources=sources)
+        self.assertEqual(report["ranking"], [2, 1, 0])
+        self.assertEqual(report["unique_matches"], 3)
+        first = report["sources"][0]
+        self.assertEqual((first["matched"], first["groups"], first["overlap"], first["useful_rate"]), (2,1,1,0))
+
+        now = datetime.now(UTC)
+        history = [{"status":"evaluated","created":now-timedelta(hours=i),"total":4,"negative":0,
+                    "id":i,"distinct_texts":None,"breakdown":None} for i in range(1,4)]
+        peak = Breakdown()
+        for i in range(12):
+            peak.add({"body":text + " " + chr(1072+i), "sentiment":"negative", "link":urls[0],
+                      "source":urls[0], "categories":[], "events":[], "regions":[]}, str(i))
+        with patch("apps.api.signals.rows",return_value=history):
+            signal = assess(None, 1, 1, now, 60, {"relevant":12,"negative":12}, True, peak)
+        self.assertEqual(signal["kinds"], ["negative_shift"])
+        self.assertTrue(signal["reprint_driven"])
+        self.assertEqual((signal["total"],signal["distinct_texts"],signal["likely_reprints"]), (12,1,11))
+
     def test_source_discovery(self):
         page = b"""<html><link type="application/rss+xml" href="/feed">
                    <a href="https://t.me/public_channel">channel</a>

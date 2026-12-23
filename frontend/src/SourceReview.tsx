@@ -6,6 +6,7 @@ type Lead = {label:string;url:string;origin:string;next_step:string;source:Sourc
 type Sample = {
   slot:number;url:string;status:"evaluated"|"skipped"|"error";reason?:string;
   evaluated:number;matched:number;additional:number;overlap:number;partial:boolean;
+  groups:number;useful_rate:number;
   rejected:Record<string,number>;examples:{excerpt:string}[];
 };
 type Comparison = {sources:Sample[];ranking:number[];unique_matches:number;evaluated:number};
@@ -82,14 +83,16 @@ export function SourceReview({config,api}:{
     </button>
     {current?.error&&<p role="alert">{current.error}</p>}
     {result&&<div className="sample-results">
-      <p role="status">Проверено текстов: {result.evaluated} · Уникальных совпадений: {result.unique_matches}</p>
-      {result.ranking.length>1&&<p className="setup-help">Сначала показан источник с наибольшим числом совпадений. Далее — по числу новых текстов без повторов с предыдущими источниками.</p>}
+      <p role="status">Проверено текстов: {result.evaluated} · Групп совпадений: {result.unique_matches}</p>
+      <p className="setup-help">Похожие публикации считаем одной группой. Выше — источники, которые добавляют больше новых групп. Доля новых — их число от всех проверенных текстов источника.</p>
       {[...result.ranking.map(slot=>result.sources[slot]),...result.sources.filter(s=>s.status!=="evaluated")].map(s=>
         <div key={s.slot} className="sample-row">
           <strong>Источник {String(s.slot+1).padStart(2,"0")}</strong>
           <div className="review-address">{s.url}</div>
           {s.status==="evaluated"?<>
-            <p>Подходит: {s.matched} из {s.evaluated}{s.partial?" · Часть выборки":""} · Новых в сравнении: {s.additional} · Повторов с другими источниками: {s.overlap}</p>
+            <p><b>Новых групп: {s.additional} · Доля новых: {Math.round(s.useful_rate*100)}%</b></p>
+            <p>Подходит: {s.matched} из {s.evaluated}{s.partial?" · Часть выборки":""} · Групп у источников выше: {s.overlap}</p>
+            {s.matched>s.groups&&<p>Возможных перепечаток внутри источника: {s.matched-s.groups}</p>}
             {Object.entries(s.rejected).map(([reason,n])=><div key={reason}>{rejected[reason]??reason}: {n}</div>)}
             {s.examples.length>0&&<details><summary>Примеры совпадений</summary>
               {s.examples.map(({excerpt},i)=><blockquote key={i}>{excerpt}</blockquote>)}

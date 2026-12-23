@@ -27,7 +27,7 @@ def bundle(app):
     resources.mkdir()
     (contents / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleIdentifier": "local.openbrand.desktop",
-        "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "2",
+        "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "3",
         "CFBundleName": "OpenBrand", "CFBundleExecutable": "OpenBrand",
         "CFBundlePackageType": "APPL", "CFBundleIconFile": "OpenBrand.icns",
         "CFBundleDevelopmentRegion": "ru", "LSUIElement": True,
