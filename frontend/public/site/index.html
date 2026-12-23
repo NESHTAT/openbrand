@@ -237,8 +237,18 @@
       <img alt="Интерфейс OpenBrand: фильтры и сводка мониторинга проекта «Вектор 42»">
       <small>«Вектор 42» · Вымышленные данные</small>
     </dialog>
-    <!-- Only after release approval: {version,notes,checksums,files:[{system,architecture,url}]}. -->
-    <script type="application/json" id="published-release">null</script>
+    <script type="application/json" id="published-release">
+      {
+        "version": "v0.1.0-beta.1",
+        "notes": "https://github.com/NESHTAT/openbrand/releases/tag/v0.1.0-beta.1",
+        "checksums": "https://github.com/NESHTAT/openbrand/releases/download/v0.1.0-beta.1/SHA256SUMS",
+        "files": [
+          {"system":"macOS","architecture":"Apple Silicon","url":"https://github.com/NESHTAT/openbrand/releases/download/v0.1.0-beta.1/OpenBrand-macOS-arm64.dmg"},
+          {"system":"Windows","architecture":"x64","url":"https://github.com/NESHTAT/openbrand/releases/download/v0.1.0-beta.1/OpenBrand-Windows-x64.exe"},
+          {"system":"Linux","architecture":"x64","url":"https://github.com/NESHTAT/openbrand/releases/download/v0.1.0-beta.1/OpenBrand-Linux-x64.AppImage"}
+        ]
+      }
+    </script>
     <template id="download-options">
       <div class="install-grid">
         <section class="desktop-option">
