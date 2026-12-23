@@ -25,6 +25,19 @@ try {
     await page.locator("#theme").click();
     await page.goto(`${root}?section=downloads`);
     await expect(page.locator(".view-screens")).toBeVisible();
+    const release = JSON.parse(await page.locator("#published-release").textContent());
+    if (release) {
+      expect(release.version).toMatch(/^v\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?$/);
+      const repo = "https://github.com/NESHTAT/openbrand/releases";
+      const assets = `${repo}/download/${release.version}`;
+      await expect(page.locator(".release-notes")).toHaveAttribute("href", `${repo}/tag/${release.version}`);
+      const files = await page.locator(".desktop-option a[href]").evaluateAll(links => links.map(a => a.href));
+      for (const name of ["OpenBrand-Windows-x64.exe", "OpenBrand-Linux-x64.AppImage",
+                          "OpenBrand-macOS-arm64.dmg", "SHA256SUMS"]) {
+        expect(files).toContain(`${assets}/${name}`);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.goto(`${root}?section=reports`);
     await expect(page.locator(".report-totals dd").first()).toBeVisible();
     expect(errors).toEqual([]);

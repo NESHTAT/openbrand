@@ -2,7 +2,7 @@
 
 OpenBrand помогает найти упоминания компании, продукта или темы в открытых источниках и проверить выводы отчёта по конкретным публикациям.
 
-[**Попробовать демо**](https://neshtat.github.io/openbrand/) · [Скачать приложение](https://github.com/NESHTAT/openbrand/releases) · [Быстрый старт](#быстрый-старт) · [Изменения](CHANGELOG.md) · [Условия использования](LICENSE)
+[**Попробовать демо**](https://neshtat.github.io/openbrand/) · [Скачать бета-версию](https://github.com/NESHTAT/openbrand/releases/tag/v0.1.0-beta.1) · [Быстрый старт](#быстрый-старт) · [Изменения](CHANGELOG.md) · [Условия использования](LICENSE)
 
 [![Обзор публикаций «Вектор 42» на вымышленных данных](frontend/public/site/overview-1440-light.png)](https://neshtat.github.io/openbrand/?section=analytics)
 
