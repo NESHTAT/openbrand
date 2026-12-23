@@ -8,10 +8,11 @@ from urllib.parse import quote, urlencode, urlsplit
 
 from lxml import etree, html
 
+from sgk.collectors.articles import articles
 from sgk.collectors.community import discourse, reviews, vk_wall
 from sgk.collectors.custom import rss_records
 from sgk.collectors.native_feed import decode
-from sgk.collectors.network import fetch_article, fetch_feed, fetch_html, fetch_public, validated
+from sgk.collectors.network import fetch_feed, fetch_html, fetch_public, validated
 from sgk.search.strategy import Source, query_text
 
 WIKI = "https://www.wikidata.org/w/api.php?"
@@ -325,7 +326,7 @@ def records(source, p, imported, offset=0, *, allow_empty_search=False):
             if len(url) > 8192:
                 raise ValueError("Query too long")
         if source.kind == "http":
-            rows = json.loads(fetch_article(url, 500000))
+            rows = articles(fetch_html(url, 500000), url)
         elif source.kind == "reviews":
             rows = reviews(fetch_html(url, 500000), url)
         elif source.kind in ("discourse", "vk_wall"):

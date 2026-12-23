@@ -1,4 +1,5 @@
-//! One bounded feed on stdin; no network, filesystem or URL resolution.
+//! One bounded document on stdin; no network, filesystem or URL resolution.
+mod article;
 use roxmltree::{Document, Node, ParsingOptions};
 use serde_json::{Value, json};
 use std::io::{self, Read};
@@ -170,6 +171,7 @@ fn parse(kind: &str, input: &str) -> Option<Value> {
     }
     let input = input.trim_start_matches('\u{feff}');
     match kind {
+        "html" => article::extract(input),
         "rss" => xml(input),
         "jsonfeed" => json_feed(input),
         _ => None,

@@ -6,7 +6,7 @@
 
 Уведомления для Geist, Geist Mono и Inter находятся в `frontend/public/fonts`, для DejaVu Sans — в `assets/fonts/LICENSE`. Знаки GitHub принадлежат их правообладателю.
 
-Опциональный парсер `rust/collector` использует roxmltree и serde_json (MIT или Apache-2.0). Версии зависимостей зафиксированы в `rust/collector/Cargo.lock`.
+Опциональный парсер `rust/collector` использует roxmltree и serde_json (MIT или Apache-2.0), scraper и ego-tree (ISC). Версии зависимостей зафиксированы в `rust/collector/Cargo.lock`.
 
 PostgreSQL License
 
