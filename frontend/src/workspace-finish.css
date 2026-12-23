@@ -1,0 +1,252 @@
+/* Shared surfaces and controls for the application workspace. */
+.shell {
+  --panel:color-mix(in srgb,var(--app-paper) 46%,var(--surface));
+  --control-rule:color-mix(in srgb,var(--app-muted) 46%,var(--app-paper));
+  --action-radius:9px;
+  --panel-radius:13px;
+  --motion-curve:cubic-bezier(.2,.75,.22,1);
+}
+.shell .section-heading>div:last-child {min-width:0}
+.shell .section-heading small {letter-spacing:.065em}
+.shell .workspace main .ob-card h2 {text-wrap:balance;line-height:1.22}
+.shell .workspace main :is(button,a,summary):focus-visible {
+  outline:var(--ob-focus);
+  outline-offset:2px;
+}
+.shell .workspace main .summary-tile a:focus-visible {outline-color:white}
+.shell .workspace main button svg {flex:none}
+.shell .ob .monitor-setup button:not(.ob-row,.setup-path button),
+.shell .workspace .feed-panel>button,.shell .workspace .access-summary button {
+  border-radius:var(--action-radius);
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font:520 14px/1.4 var(--ob-sans);
+}
+.shell .ob .insight-desk :is(.ob-primary,.report-link),
+.shell .ob .monitor-setup button.ob-primary,
+.shell .workspace .choose-project button {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--app-accent);
+  color:var(--app-paper);
+  min-height:46px;
+  padding:12px 17px;
+  font:550 14px/1.4 var(--ob-sans);
+  text-decoration:none;
+  border:0;
+  border-radius:var(--action-radius);
+  box-shadow:none;
+}
+.shell .workspace main :is(.ob-primary,.account-submit,.report-link,.choose-project button):hover:not(:disabled) {
+  background:color-mix(in srgb,var(--app-accent) 78%,var(--fg));
+  color:var(--app-paper);
+}
+.shell .workspace .project-tools:not([data-portfolio]) {
+  gap:10px 18px;
+  margin:0 0 20px;
+  justify-content:flex-start;
+}
+.shell .workspace .project-tools:not([data-portfolio]) button {margin:0 0 0 auto;background:transparent}
+.shell .workspace .project-tools:not([data-portfolio]) button:hover {color:var(--app-accent);border-color:currentColor}
+.shell .project-tools .monitor-status {font-size:13px;font-weight:520}
+.shell .project-tools .monitor-status span {font:12px/1.5 var(--mono);color:var(--app-muted)}
+.shell .choose-project,.shell .ob .access-summary {
+  padding:clamp(18px,3vw,36px);
+  background:var(--panel);
+  border:1px solid var(--app-rule);
+  border-radius:var(--panel-radius);
+}
+.choose-project p {margin:0 0 18px}
+.access-summary h2,.schedule-fields label>span {display:flex;align-items:center;gap:8px}
+.access-summary h2 svg,.schedule-fields svg {flex:none;color:var(--app-accent)}
+
+/* Projects, overview and reader. */
+.shell .ob .project-grid[data-view=grid] .project-cover,
+.shell .overview :is(.work-tiles a,.note,.cities-tile,.trend-tile,.tone-tile) {
+  border-radius:var(--panel-radius);
+  background:var(--panel);
+}
+.shell .ob .project-grid[data-view=grid] .project-cover:is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--app-active) 46%,var(--panel));
+}
+.shell .project-cover .folder-totals {font-size:14px;line-height:1.5}
+.shell .overview .outline-action {border-radius:var(--action-radius);border-color:var(--control-rule);padding:10px 14px}
+.shell .overview .outline-action:hover {background:var(--app-active);color:var(--app-accent)}
+.shell .overview .section-title {margin:8px 0 12px}
+.shell .overview .section-title h2::before {background:var(--app-accent)}
+.shell .overview .city-line {border-bottom:1px solid var(--app-rule)}
+.shell .overview .note-add {border-color:var(--control-rule);color:var(--app-accent);font-weight:550}
+.shell .feed-panel .ob-line {justify-content:flex-start;gap:10px 16px}
+.shell .feed-panel .ob-line select {margin-left:auto;border-radius:var(--action-radius)}
+.feed-panel .loaded-count {font:12px/1.5 var(--mono);color:var(--app-muted)}
+.shell .feed-panel .ob-item {
+  border:1px solid var(--app-rule);
+  border-radius:var(--panel-radius);
+  background:var(--panel);
+  padding:clamp(14px,2.1cqi,26px);
+  margin:0 0 12px;
+}
+.shell .feed-panel .ob-item:focus-within {border-color:var(--app-accent)}
+.shell .feed-panel .ob-item>p {font-size:16px;line-height:1.65}
+.shell .feed-panel .post-tags span {padding:3px 8px;border:0;border-radius:5px;background:var(--app-paper)}
+.shell .feed-panel .post-notes {border-top:1px solid var(--app-rule);padding-top:4px}
+.shell .feed-panel .post-notes details {background:none;border:0;box-shadow:none;padding:0;margin:0}
+.shell .feed-panel .post-notes summary {display:flex;align-items:center;gap:7px;list-style:none}
+.post-notes summary::-webkit-details-marker {display:none}
+.post-notes details[open] summary svg {rotate:180deg}
+.shell .feed-panel .event-note,.shell .insight-desk .analyst-desk>p {
+  padding:12px 16px;
+  border-inline-start:2px solid var(--app-accent);
+  color:var(--fg);
+  background:var(--app-active);
+}
+.shell .feed-panel .empty-feed {padding:32px 12px}
+.shell .feed-panel .empty-feed svg {color:var(--app-accent);margin-bottom:10px}
+.shell .feed-panel>button[aria-label] {color:var(--app-accent);background:var(--app-active);border:0}
+
+/* Setup controls, source records and run summaries. */
+.shell .workspace .monitor-setup .ob-card :is(input:not([type=checkbox]),textarea,select),
+.shell .workspace .insight-desk :is(.competitor-editor,.analyst-desk) :is(textarea,select),
+.shell .workspace .feed-panel .ob-line select {
+  border:1px solid var(--control-rule);
+  border-radius:var(--action-radius);
+  background-color:var(--panel);
+  min-height:46px;
+  font-size:16px;
+}
+.shell .workspace main :is(input:not([type=checkbox]),textarea,select):focus {
+  border-color:var(--app-accent);
+  outline:var(--ob-focus);
+  outline-offset:2px;
+}
+.shell .ob .monitor-setup .ob-source {
+  background:var(--panel);
+  border:1px solid var(--app-rule);
+  border-radius:var(--panel-radius);
+  padding:clamp(12px,2cqi,22px);
+  margin-bottom:14px;
+}
+.shell .monitor-setup .ob-source:focus-within {border-color:var(--app-accent)}
+.shell .monitor-setup .ob-source .source-index {border-bottom:1px solid var(--app-rule);padding-bottom:10px}
+.shell .monitor-setup .ob-source button[aria-label="Убрать"]:hover:not(:disabled) {color:var(--danger);background:var(--danger-wash)}
+.shell .ob .monitor-setup .query-editor textarea {
+  padding:12px 14px;
+  line-height:28px;
+  background-image:linear-gradient(to bottom,transparent 27px,var(--app-rule) 27px);
+  background-size:100% 28px;
+  background-position:0 12px;
+  background-attachment:local;
+}
+.shell .monitor-setup .setup-actions {padding-block:8px;align-items:center}
+.shell .ob .monitor-parameters .schedule-fields {gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:26px}
+.shell .ob .monitor-parameters .ob-fields:not(.schedule-fields) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.shell .monitor-parameters .schedule-fields label>span {min-height:38px;line-height:1.35}
+.shell .monitor-setup .schedule-fields label {padding:16px;margin:0;border:1px solid var(--app-rule);border-radius:var(--panel-radius)}
+@container(min-width:860px){
+  .shell .ob .monitor-parameters .ob-fields:not(.schedule-fields) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container(max-width:599px){
+  .shell .ob .monitor-parameters .ob-fields,.shell .ob .monitor-parameters .ob-fields:not(.schedule-fields) {grid-template-columns:minmax(0,1fr)}
+  .shell .monitor-parameters .schedule-fields label>span {min-height:0}
+}
+.shell .ob .monitor-setup .revision-list p {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;margin:0;border-bottom:1px solid var(--app-rule)}
+.revision-list p button {margin-left:auto}
+.shell .run-console input::file-selector-button {
+  padding:8px 12px;
+  border-radius:6px;
+  border:0;
+  color:var(--app-accent);
+  background:var(--app-active);
+  cursor:pointer;
+}
+.shell {--danger:#a43d51;--danger-wash:#fae9e9}
+html[data-theme=dark] .shell {--danger:#ffafa2;--danger-wash:#41252b}
+.shell .ob .monitor-setup>.remove-project {border-top-color:var(--danger)}
+.shell .ob .monitor-setup .remove-project h2 {color:var(--danger)}
+.collection-result>time {font:13px var(--mono);color:var(--app-muted)}
+.result-values {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:16px 0}
+.collection-result .result-values {grid-template-columns:repeat(4,minmax(0,1fr))}
+@container(max-width:750px){
+  .collection-result .result-values {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:340px){
+  .collection-result .result-values {grid-template-columns:minmax(0,1fr)}
+}
+.result-values>span {
+  padding:14px;
+  color:var(--app-muted);
+  font-size:14px;
+  background:var(--panel);
+  border-radius:var(--panel-radius);
+  border:1px solid var(--app-rule);
+}
+.result-values b {display:block;margin-top:8px;color:var(--fg);font:550 22px/1.3 var(--ob-sans);font-variant-numeric:tabular-nums}
+.result-values>span:first-child b {color:var(--app-accent)}
+.check-rows>div {padding-inline:6px}
+.check-rows>div:hover,.run-history li:hover {background:var(--app-active)}
+
+/* Analysis and downloads. */
+.shell .workspace .insight-desk .ob-stats a {
+  background:var(--panel);
+  border:1px solid var(--app-rule);
+  border-radius:var(--panel-radius);
+  padding:clamp(10px,1.8cqi,20px);
+  align-content:space-between;
+  gap:18px;
+}
+.ob-stats a>span {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.shell .workspace .insight-desk .ob-stats a:is(:hover,:focus-visible) {background:var(--app-active);border-color:var(--app-accent)}
+.shell .insight-desk .report-shelf>div {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.shell .workspace .insight-desk .report-shelf>div a {
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) 18px;
+  gap:5px 12px;
+  border:1px solid var(--app-rule);
+  border-radius:var(--panel-radius);
+  padding:16px;
+  background:var(--panel);
+}
+.shell .workspace .insight-desk .report-shelf>div a:hover {background:var(--app-active);border-color:var(--app-accent)}
+.report-shelf .format-preview {grid-area:1/1/3/2;width:40px;color:var(--app-accent)}
+.report-shelf .format-preview~svg {grid-area:1/3/3/4}
+.report-shelf a .format-preview+span {grid-area:1/2}
+@container insights (max-width:680px){
+  .shell .insight-desk .report-shelf>div {grid-template-columns:minmax(0,1fr);gap:8px}
+  .shell .workspace .insight-desk .report-shelf>div a {padding:10px 12px}
+}
+.shell .insight-desk .analyst-desk [role=status] p {background:var(--panel);padding:18px;line-height:1.65}
+.shell .workspace .insight-desk .competitor-editor textarea {min-height:110px}
+.shell .account-panel button:not(.account-submit) {background:var(--panel)}
+.shell .account-panel button:not(.account-submit):hover {border-color:var(--app-accent)}
+@container insights (max-width:330px){
+  .ob-stats a>span svg {display:none}
+  .shell .insight-desk .ob-stats {grid-template-columns:1fr}
+  .shell .workspace .insight-desk .ob-stats a {grid-template-columns:1fr auto;align-items:center;gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .shell .workspace main :is(button,a,select,textarea,input,summary,.ob-source,.ob-item,.check-rows>div,.run-history li) {
+    transition:background-color .19s ease,border-color .19s ease,color .17s ease,box-shadow .19s ease,opacity .18s ease;
+  }
+  .shell .workspace main button:active:not(:disabled) {transform:none;opacity:.82}
+  .post-notes summary svg,.report-shelf a svg,.ob-stats a svg,.account-submit svg {
+    transition:translate .24s var(--motion-curve),rotate .24s var(--motion-curve);
+  }
+  .report-shelf a:hover .format-preview {translate:0 -3px}
+  .report-shelf a:hover svg:last-child {translate:0 2px}
+  .ob-stats a:hover svg {translate:2px -2px}
+  .account-submit:hover svg {translate:3px 0}
+  .refreshing {animation:workspace-turn 1.1s linear infinite}
+  @keyframes workspace-turn {to{rotate:1turn}}
+  .shell .workspace .ob-main fieldset>:is(.ob-card,.ob-stats,.daily-chart,.insight-groups,.setup-path,.run-history),
+  .feed-panel .ob-item,.feed-panel .empty-feed,.account-panel [role=status],.analyst-desk [role=status] p {
+    animation:workspace-in .28s var(--motion-curve) backwards;
+  }
+  @keyframes workspace-in {from {opacity:.55;translate:0 4px}}
+}

@@ -1,0 +1,170 @@
+.shell .section-heading {
+  display:flex;
+  align-items:center;
+  gap:clamp(16px,1.7vw,26px);
+  margin-bottom:24px;
+  overflow-wrap:anywhere;
+}
+.shell .section-heading small {
+  color:var(--app-muted);
+  font:450 11px/1.5 var(--mono);
+  letter-spacing:.045em;
+}
+.shell .section-heading h1 {
+  font:560 clamp(26px,2.6vw,40px)/1.14 var(--ob-sans);
+  letter-spacing:-.045em;
+  margin:5px 0 0;
+  text-wrap:balance;
+}
+.shell .section-plate {
+  width:clamp(94px,9vw,132px);
+  padding:7px;
+  border-radius:12px;
+  background:radial-gradient(#ffffff25 .85px,transparent 1px) center/12px 12px,var(--blueprint);
+  --app-paper:var(--blueprint);
+  --app-accent:#bacaff;
+  --app-active:#3853ba;
+  flex:none;
+  color:white;
+}
+.section-plate svg {display:block;width:100%;height:auto}
+.section-plate .project-folder {color:inherit}
+@media(min-width:930px){
+  .shell .section-heading {padding-right:clamp(294px,30vw,320px)}
+}
+@media(max-width:540px){
+  .shell .section-plate {display:none}
+}
+.shell .daily-chart {
+  --bar-ink:var(--app-accent);
+  margin:0 0 32px;
+  padding:20px 0;
+  border-block:1px solid var(--app-rule);
+}
+.daily-tools,.daily-tools>div,.daily-range {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.daily-tools {justify-content:space-between}
+.shell .daily-tools h2 {margin:0}
+.shell .daily-chart button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:44px;
+  margin:0;
+  padding:8px 12px;
+  background:none;
+  color:var(--app-muted);
+  border:1px solid var(--app-rule);
+  font-size:14px;
+  border-radius:7px;
+  box-shadow:none;
+}
+.daily-tools button span+span {display:none}
+.shell .daily-chart button[aria-pressed=true] {
+  background:var(--app-active);
+  border-color:var(--app-accent);
+  color:var(--app-accent);
+}
+.shell .daily-chart button:hover:not([aria-disabled=true]) {border-color:var(--app-accent)}
+.shell .daily-chart button[aria-disabled=true] {opacity:.45;cursor:default}
+.daily-range {margin:12px 0;color:var(--app-muted);font:13px/1.4 var(--mono)}
+.daily-bars {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  gap:6px;
+  background:linear-gradient(var(--app-rule) 1px,transparent 1px) left 30px / 100% 30px;
+}
+.daily-bars[data-metric=negative] {--bar-ink:#a43d51}
+.daily-bars[data-metric=positive] {--bar-ink:#337151}
+html[data-theme=dark] .daily-bars[data-metric=negative] {--bar-ink:#f3a5b1}
+html[data-theme=dark] .daily-bars[data-metric=positive] {--bar-ink:#98d9b8}
+.shell .daily-bars a {
+  display:grid;
+  grid-template-rows:30px 120px 30px;
+  justify-items:center;
+  align-items:center;
+  margin:0;
+  color:var(--fg);
+  font:13px/1.4 var(--mono);
+  text-decoration:none;
+}
+.daily-bars time {grid-row:3;color:var(--app-muted);font-size:12px}
+.daily-bars b {grid-row:1;font-weight:550}
+.daily-bars span {
+  grid-row:2;
+  align-self:end;
+  height:var(--level);
+  width:min(48%,54px);
+  background:var(--bar-ink);
+}
+.shell .daily-bars a:is(:hover,:focus-visible) {
+  color:var(--bar-ink);
+  background:var(--app-active);
+  box-shadow:inset 0 -2px currentColor;
+}
+@supports not (container-type:inline-size){
+  .daily-bars {grid-auto-flow:row;gap:0;background:none}
+  .shell .daily-bars a {grid-template: auto / auto 1fr var(--digits);min-height:46px;gap:10px}
+  .daily-bars :is(time,span,b) {grid-row:1}
+  .daily-bars span {width:var(--level);height:10px;justify-self:start;align-self:center}
+}
+@container insights (max-width:680px){
+  .daily-bars {grid-auto-flow:row;gap:0;background:none}
+  .shell .daily-bars a {
+    grid-template-columns:auto minmax(0,1fr) var(--digits);
+    grid-template-rows:auto;
+    gap:10px;
+    min-height:46px;
+    border-bottom:1px solid var(--app-rule);
+  }
+  .daily-bars :is(time,span,b) {grid-row:1}
+  .daily-bars span {width:var(--level);height:10px;justify-self:start;align-self:center}
+  .daily-range {display:grid;grid-template-columns:44px 1fr 44px;text-align:center}
+  .daily-range span:only-child {grid-column:1/-1;text-align:left}
+  .daily-tools>div {gap:4px}
+  .shell .daily-chart .daily-tools button {padding:6px 8px}
+}
+@container insights (max-width:320px){
+  .daily-tools button span:first-child {display:none}
+  .daily-tools button span+span {display:inline}
+  .daily-tools>div {width:100%}
+  .shell .daily-chart .daily-tools button {flex:1 0 auto;font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .section-heading {animation:plate-enter .24s ease-out}
+  .section-plate {
+    --plate-motion:540ms cubic-bezier(.2,.8,.25,1) both;
+  }
+  .section-plate svg {transition:translate .26s ease-out}
+  .section-plate:hover svg {translate:0 -3px}
+  .section-plate .folder-sheets,
+  .section-plate:is([data-plate=mentions],[data-plate=reports]) .plate-object>g:first-child {
+    animation:plate-settle var(--plate-motion);
+  }
+  .section-plate .radio-ring {animation:plate-pulse var(--plate-motion)}
+  .section-plate .radio-ring:nth-last-child(2) {animation-delay:90ms}
+  .section-plate .radio-ring:last-child {animation-delay:180ms}
+  .section-plate .plate-target {transform-origin:center;transform-box:fill-box;animation:plate-target var(--plate-motion)}
+  .section-plate .plate-lens {animation:plate-find var(--plate-motion)}
+  .section-plate .plate-trace {stroke-dasharray:1;animation:plate-trace var(--plate-motion)}
+  .section-plate .plate-compare {animation:plate-compare var(--plate-motion)}
+  .section-plate .plate-clock {transform-origin:77px 52px;animation:plate-tick var(--plate-motion)}
+  .section-plate .plate-slider {animation:plate-slide var(--plate-motion)}
+  .section-plate .plate-lock {animation:plate-settle var(--plate-motion)}
+  .daily-bars span {transition:height .24s ease-out,width .24s ease-out,background-color .2s}
+  .insight-groups a span[aria-hidden] {transition:width .25s ease-out}
+  @keyframes plate-enter {from{opacity:.64;translate:0 3px}}
+  @keyframes plate-settle {from{translate:0 -9px}}
+  @keyframes plate-pulse {from{opacity:0} 55%{opacity:1;stroke-width:4}}
+  @keyframes plate-target {from{scale:1.28;opacity:.1}}
+  @keyframes plate-find {from{translate:-18px 8px} 65%{translate:3px -2px}}
+  @keyframes plate-trace {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes plate-compare {from{stroke-dashoffset:24;opacity:.2}}
+  @keyframes plate-tick {from{rotate:-75deg}}
+  @keyframes plate-slide {from{translate:-7px 3.5px}}
+}

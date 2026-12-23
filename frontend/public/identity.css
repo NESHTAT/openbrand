@@ -1,0 +1,10 @@
+:root {
+  --ob-bg:#eef0ef; --ob-surface:#fafbfa; --ob-wash:#e2e5e3; --ob-line:#c8cdca;
+  --ob-fg:#181b1a; --ob-dim:#505955; --ob-live:#17624b; --ob-live-bg:#e0efe7;
+  --ob-sans:Geist,Arial,sans-serif; --ob-mono:"Geist Mono",monospace;
+  --ob-target:44px; --ob-radius:10px; --ob-focus:2px solid var(--ob-fg);
+}
+html[data-theme=dark],body.archive[data-view=product]:not(.light) {
+  --ob-bg:#171a19; --ob-surface:#222624; --ob-wash:#2b302e; --ob-line:#484f4b;
+  --ob-fg:#f1f3f1; --ob-dim:#c1cac5; --ob-live:#a9e3c9; --ob-live-bg:#1d4133;
+}

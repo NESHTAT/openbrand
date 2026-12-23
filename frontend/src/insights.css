@@ -1,0 +1,137 @@
+.shell .ob .insight-desk {
+  container:insights / inline-size;
+  overflow-wrap:anywhere;
+}
+.shell .insight-desk>.ob-card:not(.feed-panel) {
+  background:none;
+  border:0;
+  border-top:1px solid var(--app-rule);
+  border-radius:0;
+  padding:22px 0;
+  box-shadow:none;
+}
+.shell .insight-desk .ob-stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:28px;
+}
+.shell .insight-desk .ob-stats a {
+  display:grid;
+  gap:12px;
+  background:none;
+  border:0;
+  border-top:1px solid var(--app-rule);
+  border-radius:0;
+  padding:14px 0;
+  margin:0;
+  color:var(--app-muted);
+  font-size:14px;
+  text-decoration:none;
+  box-shadow:none;
+}
+.insight-desk .ob-stats strong {
+  color:var(--fg);
+  font-size:clamp(28px,4cqw,52px);
+  letter-spacing:-.05em;
+  font-weight:550;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+.shell .insight-desk .ob-stats a:first-child strong,
+.shell .insight-desk .ob-stats a:hover strong {color:var(--app-accent)}
+.insight-groups {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:28px;
+  margin-bottom:32px;
+}
+.shell .insight-desk .insight-groups a,
+.shell .insight-desk .report-shelf>div a {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  position:relative;
+  min-height:48px;
+  padding:10px 0;
+  margin:0;
+  border-bottom:1px solid var(--app-rule);
+  text-decoration:none;
+  color:var(--fg);
+  font-size:15px;
+}
+.insight-groups a b,.report-shelf a svg {margin-left:auto;flex:none}
+.insight-groups h2 small {font:13px var(--mono);letter-spacing:0;color:var(--app-muted)}
+.insight-groups a b,.report-shelf a span {font:14px var(--mono);color:var(--app-accent)}
+.insight-groups a span[aria-hidden] {
+  position:absolute;
+  left:0;
+  bottom:-1px;
+  height:2px;
+  background:var(--app-accent);
+}
+.shell .insight-desk .report-shelf>div {margin:20px 0 32px}
+.shell .insight-desk .report-shelf>div a {min-height:62px}
+.report-shelf a span {min-width:5ch}
+.shell .insight-desk :is(.insight-groups,.report-shelf>div,.ob-stats) a:is(:hover,:focus-visible) {
+  color:var(--app-accent);
+  border-color:currentColor;
+  background:var(--app-active);
+}
+.shell .insight-desk :is(.analyst-desk,.competitor-editor,.report-shelf,.insight-groups) p {
+  max-width:72ch;
+  font-size:14px;
+  color:var(--app-muted);
+  line-height:1.55;
+}
+.shell .insight-desk :is(button,.report-link) {
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  border-radius:8px;
+}
+.shell .insight-desk :is(.ob-primary,.report-link) {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  background:var(--fg);
+  color:var(--app-paper);
+  border:0;
+  padding:12px 16px;
+}
+.shell .insight-desk :is(.ob-primary,.report-link):hover:not(:disabled) {background:var(--app-accent)}
+.shell .insight-desk :is(a,textarea,select,button):focus-visible {outline:var(--ob-focus);outline-offset:2px}
+.shell .insight-desk :is(.analyst-desk,.competitor-editor) :is(textarea,select) {
+  width:100%;
+  max-width:680px;
+  border-radius:8px;
+  background-color:var(--app-paper);
+  border-color:var(--app-rule);
+  font-size:16px;
+}
+@supports (appearance:base-select) {
+  .shell .insight-desk .analyst-desk select {display:flex;align-items:center;justify-content:space-between}
+}
+.shell .insight-desk .analyst-desk [role=status] p {
+  white-space:pre-wrap;
+  margin:24px 0;
+  padding-left:16px;
+  border-left:2px solid var(--app-accent);
+  color:var(--fg);
+  font-size:17px;
+}
+@container insights (max-width:620px) {
+  .shell .insight-desk .ob-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .shell .insight-desk .ob-stats a {font-size:13px}
+  .insight-groups {grid-template-columns:minmax(0,1fr)}
+  .shell .insight-desk .setup-actions {gap:10px}
+  .shell .insight-desk :is(.ob-primary,.setup-actions button,.report-link) {width:100%;margin:0;justify-content:center}
+}
+@supports not (container-type:inline-size) {
+  @media (max-width:980px) {
+    .shell .insight-desk .ob-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .insight-groups {grid-template-columns:minmax(0,1fr)}
+    .insight-desk .ob-stats strong {font-size:28px}
+  }
+}

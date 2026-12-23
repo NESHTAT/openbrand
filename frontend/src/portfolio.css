@@ -1,0 +1,169 @@
+.shell .project-tools[data-portfolio] {
+  margin:0 0 24px;
+  color:var(--app-muted);
+}
+.shell .project-tools .project-counts{margin-right:auto;gap:0 12px}
+.shell .ob.project-tools .project-counts button {
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+  background:none;color:var(--app-muted);padding:0 3px;
+  border:0;border-radius:0;box-shadow:none;
+  font:500 14px/1.3 var(--ob-sans);
+}
+.shell .ob.project-tools .project-counts button[aria-pressed=true] {
+  color:var(--app-accent);box-shadow:inset 0 -2px currentColor;
+}
+.shell .ob.project-tools .project-counts button:hover {color:var(--app-accent)}
+.project-counts button span {font:12px var(--mono)}
+.shell .ob.project-tools .project-counts button:focus-visible {outline:var(--ob-focus);outline-offset:2px}
+.shell .project-tools[data-portfolio] input{margin-left:0;background:transparent;border-color:var(--app-rule)}
+.portfolio-view{display:flex;align-items:center;gap:2px}
+.shell .project-tools .portfolio-view button {
+  display:grid;
+  place-items:center;
+  width:44px;
+  padding:0;
+  background:none;
+  color:var(--app-muted);
+  border:0;
+}
+.shell .project-tools .portfolio-view button[aria-pressed=false]:hover{
+  color:var(--fg);
+  background:var(--wash);
+}
+.shell .project-tools .portfolio-view button[aria-pressed=true]{
+  color:var(--app-accent);
+  background:var(--app-active);
+  box-shadow:inset 0 -2px var(--app-accent);
+}
+.shell .ob.project-tools .ob-primary,.shell .ob .first-project button{
+  background:var(--app-accent);
+  color:var(--app-paper);
+  font-weight:520;
+  border:0;
+  min-height:44px;
+  border-radius:8px;
+}
+.shell .ob.project-tools .ob-primary:hover:not(:disabled),.shell .ob .first-project button:hover:not(:disabled){
+  background:var(--fg);
+  color:var(--app-paper);
+}
+.shell .ob .project-grid{container-type:inline-size}
+.shell .ob .project-grid .project-cover {
+  display:grid;
+  min-width:0;
+  width:100%;
+  grid-template:"status art" 82px "title title" 1fr "counts counts" auto "time time" auto / 1fr 100px;
+  gap:8px;
+  padding:20px;
+  border:1px solid var(--app-rule);
+  border-radius:12px;
+  background:transparent;
+  color:var(--fg);
+  text-align:left;
+  align-items:center;
+  box-shadow:none;
+  --folder-tab:var(--app-muted);
+}
+.shell .ob .project-grid .project-cover[data-live=true]{--folder-tab:var(--app-accent)}
+.project-folder{display:block;width:100%;height:auto;color:var(--fg)}
+.project-cover .project-folder{grid-area:art}
+.shell .project-grid .project-cover strong{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  grid-area:title;
+  margin:0;
+  padding:0 0 12px;
+  font-size:clamp(22px,1.8vw,28px);
+  letter-spacing:-.04em;
+  font-weight:570;
+  line-height:1.16;
+  overflow-wrap:anywhere;
+}
+.project-cover:is(:hover,:focus-visible) strong {color:var(--app-accent)}
+.shell .project-grid .project-cover .monitor-status{
+  grid-area:status;
+  gap:8px;
+  color:var(--folder-tab);
+  font:500 12px/1.5 var(--mono);
+  letter-spacing:0;
+  text-transform:none;
+}
+.shell .project-grid .project-cover .monitor-status::before{
+  content:"";
+  width:7px;
+  height:7px;
+  margin:0;
+  border:1px solid;
+  border-radius:50%;
+  background:transparent;
+}
+.shell .project-grid .project-cover[data-live=true] .monitor-status::before{background:currentColor}
+.shell .project-cover .folder-totals{grid-area:counts;color:var(--fg);font-variant-numeric:tabular-nums}
+.shell .project-grid .project-cover .folder-run{grid-area:time;color:var(--app-muted);font-size:12px}
+.shell .ob .project-grid[data-view=list]{grid-template-columns:1fr;gap:0;border-top:1px solid var(--app-rule)}
+.shell .ob .project-grid[data-view=list] .project-cover{
+  grid-template:"art title status" auto "art counts status" auto "art time status" auto / 64px minmax(0,1fr) auto;
+  padding:16px 8px;
+  gap:5px 16px;
+  border:0;
+  border-bottom:1px solid var(--app-rule);
+  border-radius:0;
+}
+.shell .project-grid[data-view=list] .project-cover strong{font-size:20px;padding:0}
+.shell .ob .project-grid .project-cover:is(:hover,:focus-visible):not(:disabled){
+  background:var(--surface);
+  border-color:var(--app-accent);
+  color:var(--fg);
+  --folder-tab:var(--app-accent);
+}
+.shell .ob .first-project{
+  color:var(--fg);
+  background:transparent;
+  border-block:1px solid var(--app-rule);
+  border-radius:0;
+  padding:clamp(24px,4vw,48px) 0;
+}
+.shell .ob .first-project .project-folder{
+  max-width:320px;justify-self:center;--folder-tab:var(--app-accent);
+  background:radial-gradient(var(--app-rule) 1px,transparent 1.2px) center/16px 16px;
+}
+.shell .ob .first-project small{color:var(--app-accent)}
+.shell .ob .first-project p{color:var(--app-muted)}
+.shell .ob .first-project h2{font-weight:550;letter-spacing:-.045em}
+.shell .ob .onboarding-cards>div{border:0;background:none;padding:18px 0}
+.shell .ob .onboarding-cards svg{color:var(--app-accent)}
+@container (max-width:510px){
+  .shell .ob .project-grid[data-view=list] .project-cover{
+    grid-template:"title status" auto "counts counts" auto "time time" auto / minmax(0,1fr) auto;
+    padding:16px 4px;
+  }
+  .project-grid[data-view=list] .project-folder{display:none}
+}
+@container (max-width:300px){
+  .shell .ob .project-grid[data-view=grid] .project-cover{padding:14px;grid-template-columns:1fr 74px;grid-template-rows:58px 1fr auto auto}
+}
+@media(max-width:740px){
+  .shell .project-tools .project-counts {width:100%;justify-content:space-between;gap:0 4px}
+  .shell .ob.project-tools .project-counts button {font-size:13px;padding:0;gap:4px}
+  .shell .project-tools[data-portfolio] input{font-size:16px}
+  .shell .ob.project-tools[data-portfolio] .portfolio-view button{flex:0 0 44px}
+  .shell .project-tools[data-portfolio] input{flex-basis:100%;max-width:none}
+  .shell .project-tools[data-portfolio] .ob-primary{flex:1 1 auto}
+  .shell .ob .first-project .project-folder{max-width:168px;grid-row:1}
+  .shell .ob .first-project{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .project-cover strong {transition:color .2s ease}
+  .shell .ob.project-tools .project-counts button {transition:color .2s ease,box-shadow .2s ease}
+  .project-grid[data-view=grid] .project-cover {animation:folder-grid-in .24s ease-out}
+  .project-grid[data-view=list] .project-cover {animation:folder-list-in .24s ease-out}
+  @keyframes folder-grid-in {from{opacity:.5;translate:0 5px}}
+  @keyframes folder-list-in {from{opacity:.5;translate:-4px 0}}
+  .project-cover .folder-sheets{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+  .project-cover:is(:hover,:focus-visible) .folder-sheets{transform:translateY(-9px)}
+  .shell .ob .project-grid .project-cover{transition:background .18s,border-color .18s}
+  .first-project .folder-sheets{animation:ob-file-in .5s ease-out}
+  @keyframes ob-file-in{from{transform:translateY(-12px);opacity:0}}
+}

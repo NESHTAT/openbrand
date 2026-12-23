@@ -1,0 +1,449 @@
+import { chromium, expect } from "@playwright/test";
+const url = `http://127.0.0.1:${process.argv[2]}`;
+const browser = await chromium.launch();
+try {
+  // Start with a saved light preference, then exercise switching to dark and system.
+  const page = await browser.newPage({storageState:{cookies:[],origins:[
+    {origin:url,localStorage:[{name:"openbrand:app-theme",value:"light"}]},
+  ]}});
+  await page.goto(url);
+  const desktop=page.viewportSize();
+  async function checkBrand(scope) {
+    await expect(page).toHaveTitle("OpenBrand");
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href","/app/dish-white.svg");
+    const brand=page.locator(`${scope} .brand-home [role="img"]`);
+    await expect(brand).toBeVisible();
+    await expect(brand).toHaveAttribute("aria-label","OpenBrand");
+    await expect(brand).toHaveText("OpenBrand");
+    const symbol=brand.locator("img.brand-symbol");
+    await expect(symbol).toBeVisible();
+    await expect(symbol).toHaveAttribute("src","/app/dish.svg");
+    await expect.poll(()=>symbol.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await checkBrand(".login");
+  const plate=page.locator(".auth-cover .signal-plate");
+  await expect(plate).toHaveAttribute("aria-hidden","true");
+  const waves=plate.locator(".signal-waves");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect.poll(()=>waves.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(3);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect.poll(()=>waves.evaluate(el=>el.getAnimations({subtree:true}).length)).toBe(0);
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await expect(page.getByRole("heading",{name:"Вход",exact:true})).toBeVisible();
+  await expect(page.locator('[href^="/site"],[src^="/site"]')).toHaveCount(0);
+  for(const width of [320,390,620,800,801,900,901]){
+    await page.setViewportSize({width,height:800});
+    await expect(page.locator(".login input[name=email]")).toBeVisible();
+    const box=await page.locator(".account-entry").boundingBox();
+    const cover=await page.locator(".auth-cover").boundingBox();
+    await expect(plate).toBeVisible({visible:width>800});
+    if(width>800)expect(box.x).toBeGreaterThan(cover.width);
+    else expect(box.y).toBeGreaterThanOrEqual(cover.height);
+    expect(Math.abs(box.x+box.width/2-(width+(width>800?cover.width:0))/2)).toBeLessThan(1);
+    await expect(page.getByRole("button",{name:"Забыли пароль?"})).toBeInViewport();
+    await expect(page.getByRole("button",{name:"Войти",exact:true})).toBeInViewport();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.setViewportSize(desktop);
+  await page.locator("input[name=email]").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#account-password")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#account-password")).toHaveAttribute("type","text");
+  await page.getByRole("button",{name:"Скрыть пароль"}).click();
+  await expect(page.locator("#account-password")).toHaveAttribute("type","password");
+  const panel=await plate.boundingBox();
+  await page.getByRole("button",{name:"Регистрация"}).click();
+  await expect(page.getByRole("heading",{name:"Регистрация"})).toBeVisible();
+  expect(await plate.boundingBox()).toEqual(panel);
+  await expect(page.getByRole("button",{name:"Войти",exact:true})).toBeVisible();
+  await page.locator("input[name=email]").fill("browser@example.org");
+  await page.getByRole("button",{name:"Продолжить",exact:true}).click();
+  await expect(page.locator("#account-password")).toHaveAccessibleDescription("От 14 до 128 символов");
+  const repeat=page.locator("input[name=repeat]");
+  const beforeTyping=await repeat.boundingBox();
+  await page.locator("input[name=password]").fill("Synthetic-account-123");
+  await expect(page.locator(".password-meter")).toContainText("Примерная надёжность");
+  expect((await repeat.boundingBox()).y).toBe(beforeTyping.y);
+  await page.getByRole("button",{name:"Показать пароль"}).click();
+  await expect(page.locator("input[name=password]")).toHaveAttribute("type","text");
+  await repeat.fill("Synthetic-mismatch-123");
+  await repeat.press("Tab");
+  await expect(repeat).toHaveAccessibleDescription("Пароли не совпадают");
+  await page.getByRole("button",{name:"Создать аккаунт"}).click();
+  await expect(repeat).toBeFocused();
+  await expect(page.getByRole("alert")).toHaveText("Пароли не совпадают");
+  await repeat.fill("Synthetic-account-123");
+  await expect(repeat).toHaveAttribute("aria-invalid","false");
+  await page.getByRole("button",{name:"Создать аккаунт"}).click();
+  await expect(page.getByRole("heading",{name:"Проекты"})).toBeVisible();
+  await checkBrand("aside");
+  await expect(page.locator('[href^="/site"],[src^="/site"]')).toHaveCount(0);
+  // Exercise a larger project list without creating records in the test account.
+  const portfolio=await browser.newPage();
+  await portfolio.route("**/api/v1/**",route=>{
+    const path=new URL(route.request().url()).pathname;
+    const json=path.endsWith("/auth/me")?{id:42,name:"Демо",role:"analyst"}:
+      path.endsWith("/openbrand/projects")?["Вектор 42","Маяк","Север","Спутник"].map((subject,id)=>
+        ({id:id+1,subject,active:id===0,mentions:0,sources:0})):[];
+    return route.fulfill({json});
+  });
+  for(const width of [320,1280]){
+    await portfolio.setViewportSize({width,height:800});
+    await portfolio.goto(`${url}/projects`);
+    const search=portfolio.getByRole("searchbox",{name:"Найти проект"});
+    await search.fill(" вЕкТОр ");
+    await expect(portfolio.locator(".project-cover")).toHaveCount(1);
+    await expect(portfolio.locator(".project-cover")).toContainText("Вектор 42");
+    await search.fill("Нет совпадения");
+    await portfolio.getByRole("button",{name:"Сбросить поиск"}).click();
+    await expect(portfolio.locator(".project-cover")).toHaveCount(4);
+    expect(await portfolio.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  }
+  await portfolio.close();
+  const trigger=page.getByRole("button",{name:"Быстрое меню"});
+  const quick=page.getByRole("menu",{name:"Быстрые действия"});
+  await trigger.press("Enter");
+  await expect(quick.getByRole("menuitemradio",{name:"Светлая тема"})).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(quick.getByRole("menuitemradio",{name:"Как в системе"})).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(quick.getByRole("menuitemradio",{name:"Светлая тема"})).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+  const original=page.viewportSize();
+  await page.setViewportSize({width:375,height:720});
+  await trigger.click();
+  await expect(quick.getByRole("menuitemradio",{name:"Тёмная тема"})).toHaveAttribute("aria-checked","true");
+  await expect(quick).toBeInViewport({ratio:1});
+  await quick.getByRole("menuitem",{name:"Перейти к разделу"}).click();
+  const picker=page.getByRole("dialog",{name:"Быстрый переход"});
+  const findSection=picker.getByRole("combobox");
+  await expect(findSection).toBeFocused();
+  await expect(picker).toBeInViewport({ratio:1});
+  await expect(picker.getByRole("gridcell",{name:"Административная панель"})).toHaveCount(0);
+  await picker.getByRole("button",{name:"Закрепить: Отчёты"}).click();
+  await expect(picker.getByRole("row").first()).toHaveText("Отчёты");
+  await expect(findSection).toBeFocused();
+  await findSection.fill("несуществующий");
+  await expect(picker.getByRole("status")).toHaveText("Раздел не найден");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await quick.getByRole("menuitem",{name:"Поиск по упоминаниям"}).click();
+  await expect(page.getByLabel("Глобальный поиск")).toBeFocused();
+  await page.setViewportSize(original);
+  await trigger.press("ArrowUp");
+  await expect(quick.getByRole("menuitem",{name:"Настройки проекта…"})).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(quick).toBeHidden();
+  await trigger.click();
+  await quick.getByRole("menuitemradio",{name:"Как в системе"}).click();
+  for (const colorScheme of ["light","dark"]) {
+    await page.emulateMedia({colorScheme});
+    await expect(page.locator("html")).toHaveAttribute("data-theme",colorScheme);
+  }
+  await page.reload();
+  await trigger.click();
+  await expect(quick.getByRole("menuitemradio",{checked:true})).toHaveText("Как в системе");
+  await quick.getByRole("menuitem",{name:"Свернуть боковое меню"}).click();
+  await page.keyboard.press("Meta+Shift+k");
+  await expect(picker.getByRole("row",{selected:true})).toHaveText("Отчёты");
+  await page.keyboard.press("Alt+Enter");
+  await expect(picker.getByRole("row").first()).toHaveText("Проекты");
+  await expect(picker.getByRole("row",{selected:true})).toHaveText("Отчёты");
+  await findSection.fill("отчеты");
+  await expect(picker.getByRole("row",{selected:true})).toHaveText("Отчёты");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(url+"/reports");
+  await page.keyboard.press("Control+Shift+k");
+  await expect(findSection).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(picker.getByRole("row",{selected:true})).toHaveText("Обзор");
+  await page.keyboard.press("ArrowUp");
+  await expect(picker.getByRole("row",{selected:true})).toHaveText("Проекты");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(url+"/projects");
+  const railHint=page.locator(".rail-hint");
+  await page.getByRole("navigation").getByRole("link",{name:"Отчёты"}).hover();
+  await expect(railHint).toHaveText("Отчёты");
+  await page.keyboard.press("Escape");
+  await expect(railHint).toBeHidden();
+  await page.getByRole("button",{name:"Развернуть меню",exact:true}).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button",{name:"Найти раздел",exact:true})).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(railHint).toHaveText("Проекты");
+  await page.keyboard.press("Meta+b");
+  await expect(railHint).toBeHidden();
+  await page.getByLabel("Найти раздел").fill("отчеты");
+  await page.keyboard.press("Control+b");
+  await expect(page.getByLabel("Найти раздел")).toBeFocused();
+  await expect(page.getByRole("navigation").getByRole("link")).toHaveCount(1);
+  await page.getByLabel("Найти раздел").press("Escape");
+  await page.getByLabel("Сменить тему").click();
+  await page.getByLabel("Выйти").click();
+  await expect(page.getByRole("button",{name:"Войти"})).toBeVisible();
+  await page.locator("input[name=email]").fill("browser@example.org");
+  await page.locator("input[name=password]").fill("Synthetic-account-123");
+  await page.getByRole("button",{name:"Войти"}).click();
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).or(page.getByRole("navigation").getByRole("link",{name,exact:true})).click({ timeout: 5000 });
+  await click("Новый проект");
+  await page.route("**/api/v1/openbrand/research",async route=>{
+    const config=route.request().postDataJSON();
+    await route.fulfill({json:{
+      config:{...config,queries:[config.subject],competitors:[],sources:[
+        {kind:"search_rss",url:"https://synthetic.example/?q={q}",approved:false}
+      ]},
+      resolution:"single_exact",
+      source_candidates:[
+        {label:"Веб-лента",url:"https://press.example/feed.json",origin:"https://www.wikidata.org/wiki/Q42#P1019",
+          next_step:"review",source:{kind:"jsonfeed",url:"https://press.example/feed.json",approved:false}},
+        {label:"Официальный блог",url:"https://blocked.example/",origin:"https://www.wikidata.org/wiki/Q42#P1581",
+          next_step:"host_policy",source:{kind:"http",url:"https://blocked.example/"}},
+      ],
+      peers:[{name:"Вторая мастерская",industry:"Печать",overlap:["продукт"],url:"https://www.wikidata.org/wiki/Q6#P452"}],
+      evidence:{"https://synthetic.example/?q={q}":[{method:"operator_template"}]},
+    }});
+  });
+  await page.getByLabel("Компания или тема").fill("Синтетический пример");
+  await page.getByLabel("Режим").selectOption("Automatic");
+  await click("Подготовить автоматически");
+  await expect(page.getByLabel("Подключение")).toHaveValue("search_rss");
+  await expect(page.getByText(/Поисковая лента оператора/)).toBeVisible();
+  await expect(page.getByLabel(/Разрешён публичный сбор/)).not.toBeChecked();
+  await click("Добавить к конкурентам");
+  await expect(page.getByRole("textbox",{name:"Конкуренты",exact:true})).toHaveValue("Вторая мастерская");
+  await page.getByRole("button",{name:/К проверке источников/}).press("Enter");
+  await expect(page.locator("#source-settings")).toBeFocused();
+  await expect(page.getByText("Домен не разрешён настройками сервера.")).toBeVisible();
+  await click("Добавить в черновик");
+  await expect(page.locator(".ob-source")).toHaveCount(2);
+  await expect(page.getByLabel("Подключение").last()).toHaveValue("jsonfeed");
+  await expect(page.getByLabel(/Разрешён публичный сбор/).last()).not.toBeChecked();
+  await expect(page.getByRole("button",{name:"В черновике"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Проверить источники"})).toBeDisabled();
+  await page.unroute("**/api/v1/openbrand/research");
+  await click("Проекты");
+  await click("Новый проект");
+  await expect(page.locator(".research-summary")).toHaveCount(0);
+  await page.setViewportSize({width:320,height:800});
+  const narrow=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await expect(page.locator('.setup-path [aria-current="step"]')).toContainText("Объект");
+  await expect(page.locator(".setup-path button").last()).toBeDisabled();
+  await narrow();
+  await page.getByLabel("Компания или тема").fill("Тестовая мастерская");
+  await page.getByLabel("Режим").selectOption("Manual");
+  await page.getByRole("button",{name:"Настроить стратегию и источники"}).press("Enter");
+  await expect(page.getByLabel("Компания или тема")).toHaveValue("Тестовая мастерская");
+  await expect(page.getByLabel("Режим")).toHaveValue("Manual");
+  await click("Добавить источник");
+  await page.getByLabel("Подключение").selectOption("file");
+  await narrow();
+  await click("Создать проект");
+  await expect(page.locator('.setup-path [aria-current="step"]')).toContainText("Проверка и запуск");
+  await narrow();
+  const file = {
+    name: "news.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify([
+        { body: "Тестовая мастерская запуск" },
+        { body: "Другая мастерская" },
+      ]),
+    ),
+  };
+  await page.locator("input[type=file]").focus();
+  await page.locator("input[type=file]").setInputFiles(file);
+  await expect(page.getByRole("button",{name:"Импортировать"})).toBeVisible();
+  await expect(page.locator("input[type=file]")).toBeFocused();
+  await expect(page.locator("input[type=file]")).toHaveValue(/news\.json$/);
+  await page.locator("input[type=file]").setInputFiles({...file,buffer:Buffer.alloc(250001)});
+  await expect(page.getByRole("alert")).toContainText("Файл больше 250 КБ");
+  await expect(page.getByRole("button",{name:"Импортировать"})).toHaveCount(0);
+  await page.locator("input[type=file]").setInputFiles(file);
+  await click("Тестовый сбор");
+  await expect(page.locator(".collection-result .result-values")).toContainText("Релевантных: 1");
+  await expect(page.getByRole("button",{name:"Запустить мониторинг"})).toHaveCount(0);
+  await narrow();
+  await expect(page.locator(".ob-toast")).toHaveCount(0);
+  await page.locator("input[type=file]").setInputFiles(file);
+  const [imported] = await Promise.all([
+    page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        r.url().includes("/openbrand/projects/"),
+    ),
+    click("Импортировать"),
+  ]);
+  expect(await imported.json()).toMatchObject({ result: { relevant: 1 } });
+  await expect(page.locator(".ob-toast")).toContainText("Тестовая мастерская запуск");
+  await page.getByRole("button",{name:"Открыть в ленте"}).click();
+  await expect(page.locator(".ob-toast")).toHaveCount(0);
+  await expect(page).toHaveURL(/mentions\?alerts=true/);
+  await expect(
+    page.getByText("Тестовая мастерская запуск", { exact: true }),
+  ).toBeVisible();
+  await narrow();
+  await page.locator(".feed-panel summary").first().press("Enter");
+  await expect(page.locator(".feed-panel details").first()).toHaveAttribute("open","");
+  await narrow();
+  await page.setViewportSize(desktop);
+  await click("События и инциденты");
+  await expect(page.locator(".event-labels")).toContainText("Событие: запуск");
+  await click("Автоматизация");
+  await expect(page.locator(".run-history li").first()).toContainText("Сбор · v1");
+  await expect(page.locator(".run-history li").last()).toContainText("Проба · v1");
+  await click("Отчёты");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByText(/Скачать отчёт/).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/v1.json$/);
+  for(const fmt of ["pdf","xlsx","docx"]){
+    const [document]=await Promise.all([
+      page.waitForEvent("download",{timeout:10000}),
+      page.locator(`.report-shelf a[href$="/report/${fmt}"]`).click(),
+    ]);
+    expect(document.suggestedFilename().endsWith(`-v1-all.${fmt}`)).toBe(true);
+    expect(await document.failure()).toBeNull();
+  }
+  await click("AI-аналитик");
+  await click("Получить сводку");
+  await expect(page.locator(".analyst-desk [role=status]")).toContainText("Импорт — 1");
+  await click("Аналитика");
+  await expect(page.locator(".daily-bars a")).toHaveCount(1);
+  await page.locator(".daily-bars a").first().press("Enter");
+  await expect(page.locator(".feed-panel .ob-item")).toHaveCount(1);
+  await expect(page).toHaveURL(/[?&]day=\d{4}-\d\d-\d\d/);
+  await click("Аналитика");
+  await page.locator(".insight-desk .ob-stats a").first().press("Enter");
+  await expect(page.locator(".feed-panel .ob-item")).toHaveCount(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await click("Обзор");
+  await expect(page.getByRole("heading", { name: "Обзор" })).toBeVisible();
+  await expect(page.locator(".overview .hero-value")).toContainText("1");
+  await page.locator(".project-profile summary").click();
+  await expect(page.locator(".project-profile")).toContainText("Тестовая мастерская");
+  await expect(page.locator(".profile-grid").first()).toBeVisible();
+  const profile=page.locator(".project-profile");
+  await expect(profile.getByText("Сверка названия")).toBeVisible();
+  await profile.getByRole("button",{name:"Связи"}).press("Enter");
+  await profile.getByLabel("Период связей").selectOption("30");
+  await expect(profile).toContainText("За 30 дн.");
+  await expect(profile).toContainText("не доказывают деловых связей");
+  await page.route("**/api/v1/openbrand/projects/*/connections?days=1",route=>route.fulfill({
+    status:503,json:{detail:"Тест: связи недоступны"},
+  }),{times:1});
+  await profile.getByLabel("Период связей").selectOption("1");
+  await expect(profile.getByRole("alert")).toContainText("Тест: связи недоступны");
+  await expect(profile.locator(".evidence-list")).toHaveCount(0);
+  await expect(page.locator(".overview .hero-value")).toContainText("1");
+  await profile.getByRole("button",{name:"Повторить"}).click();
+  await expect(profile).toContainText("За 1 дн.");
+  await profile.getByRole("button",{name:"Хронология"}).click();
+  await expect(profile).toContainText("Вне сюжетов: 1");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await expect(page.locator(".trend-tile canvas")).toBeAttached();
+  // A separate request writes a new alert without triggering a React refresh.
+  const me=await (await page.request.get(`${url}/api/v1/auth/me`)).json();
+  const external=await page.request.post(imported.url(),{
+    headers:{"X-CSRF-Token":me.csrf},
+    data:{action:"import",version:1,data:JSON.stringify([{body:"Тестовая мастерская открытие"}])},
+  });
+  expect(external.ok()).toBe(true);
+  await expect(page.locator(".ob-toast")).toContainText("Тестовая мастерская открытие",{timeout:16000});
+  await expect(page.locator(".ob-toast")).toBeInViewport({ratio:.99});
+  await page.getByLabel("Закрыть уведомление").click();
+  await expect(page.locator(".ob-toast")).toHaveCount(0);
+  // Follow the same imported records through the actual aggregate and feed APIs.
+  const projectPath=new URL(imported.url()).pathname;
+  const totals=await (await page.request.get(`${url}${projectPath}/overview`)).json();
+  const day=totals.points[0].label;
+  const sentiment=totals.facets.sentiments[0].label.toLowerCase();
+  const dashboard=`${url}/dashboard?day=${day}&sentiment=${sentiment}`;
+  await page.goto(dashboard);
+  const metric=page.locator(".overview .hero-value");
+  await expect(metric).toContainText("2");
+  await metric.press("Enter");
+  await expect(page.locator(".feed-panel .ob-item")).toHaveCount(2);
+  await expect(page.locator(".feed-panel")).toContainText("Тестовая мастерская запуск");
+  const selected=new URL(page.url()).searchParams;
+  expect(selected.get("day")).toBe(day);
+  expect(selected.get("sentiment")?.toLowerCase()).toBe(sentiment);
+  await click("Обновить");
+  await expect(page.locator(".overview-back")).toHaveAttribute("href",/day=/);
+  await page.locator(".overview-back").click();
+  await expect(metric).toContainText("2");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  const unavailable=`**${projectPath}/overview?*`;
+  await page.route(unavailable,route=>route.fulfill({
+    status:503,json:{detail:"Тест: сводка недоступна"},
+  }));
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Тест: сводка недоступна",{timeout:10000});
+  await expect(metric).toHaveCount(0);
+  await page.unroute(unavailable);
+  await page.getByRole("button",{name:/Повторить/}).click();
+  await expect(metric).toContainText("2");
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  await page.route(unavailable,async route=>{
+    await gate;
+    await route.fulfill({json:{...totals,mentions:777}});
+  },{times:1});
+  const pending=page.waitForRequest(unavailable);
+  await page.locator(".overview-filters select").last().selectOption("");
+  const request=await pending;
+  await page.getByRole("button",{name:"Сбросить все"}).click();
+  release();
+  await (await request.response()).finished();
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await expect(metric).toContainText("2");
+  await expect(page.getByText(/Публикаций в выборке:/)).toHaveCount(0);
+  const story=await page.request.post(imported.url(),{
+    headers:{"X-CSRF-Token":me.csrf},
+    data:{action:"import",version:1,data:JSON.stringify([
+      {body:"Тестовая мастерская ремонт водопровода центрального парка начался"},
+      {body:"Тестовая мастерская ремонт водопровода центрального парка завершён"},
+    ])},
+  });
+  expect(story.ok()).toBe(true);
+  await profile.locator("summary").first().click();
+  await profile.getByRole("button",{name:"Хронология"}).click();
+  await profile.getByRole("button",{name:"Показать упоминания"}).click();
+  await expect(profile.locator(".evidence-item p time")).toHaveCount(2);
+  await expect(profile).toContainText("парка завершён");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await profile.getByRole("button",{name:/Все сюжеты/}).click();
+  await expect(profile.getByRole("button",{name:"Показать упоминания"})).toBeVisible();
+  await profile.getByRole("button",{name:"Связи",exact:true}).click();
+  await expect(profile).toContainText("недостаточно данных");
+  await expect(profile.locator(".connection-tree")).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({ width: 1280, height: 840 });
+  await click("Проекты");
+  await click("Новый проект");
+  await page.getByLabel("Компания или тема").fill("Второй проект");
+  await click("Сформировать стратегию");
+  await click("Добавить источник");
+  await page.getByLabel("Подключение").selectOption("api");
+  await page
+    .getByLabel("URL", { exact: true })
+    .fill("https://synthetic.example/feed");
+  await page.getByRole("checkbox").check();
+  await click("Создать проект");
+  await expect(page.getByText("Запустить мониторинг")).toHaveCount(0);
+  await click("Тестовый сбор");
+  await expect(page.getByText(/Второй проект запуск/)).toBeVisible();
+  await click("Запустить мониторинг");
+  await expect(page.getByText(/Мониторинг включён/)).toBeVisible();
+  await click("Приостановить");
+  await expect(page.getByText(/На паузе/)).toBeVisible();
+} finally {
+  await browser.close();
+}

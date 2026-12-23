@@ -1,0 +1,37 @@
+.shell .project-tools {gap:12px;margin:16px 0 24px;font-size:14px;color:var(--dim)}
+.shell .project-tools:empty {display:none}
+.shell .project-tools input {flex:1 1 190px;max-width:320px;margin-left:auto}
+.shell .ob.project-tools :is(input,button) {min-height:var(--ob-target);border-radius:8px}
+.shell .project-counts {display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:450;font-variant-numeric:tabular-nums}
+.shell .project-counts span {white-space:nowrap}
+.shell .project-tools + .ob-main {margin-top:0}
+.shell .monitor-status {display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.shell .monitor-status[data-live=true] {color:var(--ob-live)}
+.shell .monitor-status span {color:var(--dim);padding-left:12px;border-left:1px solid var(--line)}
+.shell .project-cover .monitor-status:first-child::before {content:none}
+.shell .project-cover span:not(:first-child) {font-weight:450;line-height:1.45}
+.shell .project-cover span:last-child {color:var(--dim)}
+.shell .ob .project-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.shell .project-cover .monitor-status svg:last-child {margin-left:auto;color:var(--dim)}
+.shell .ob .project-cover {background:var(--surface);border:1px solid var(--line);border-radius:var(--ob-radius);gap:10px}
+.shell .ob .project-cover[data-live=true] {border-top-color:var(--ob-live)}
+.shell .project-cover strong {text-wrap:pretty;margin-top:12px}
+.shell .first-project {background:var(--graphite);color:#fafbfa;border-radius:var(--ob-radius);overflow:hidden}
+.shell .ob .first-project :is(small,p) {color:#ced6d2}
+.shell .ob .first-project h2 {text-wrap:balance;font-size:clamp(28px,3.3vw,54px);line-height:1.08}
+.shell .first-project img {object-fit:contain;filter:invert(1) grayscale(1);mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 38%,transparent 73%)}
+.shell .ob .first-project button {min-height:48px;background:white;color:#171b19;border-radius:8px}
+.shell .ob .first-project button:hover:not(:disabled) {background:#dce6e1}
+.shell .overview .overview-filters {padding-block:16px;border-block:1px solid var(--line)}
+.shell .overview .overview-filters :is(button,select) {border-radius:8px;min-height:var(--ob-target)}
+.shell .overview :is(article,.note,.note-add,.work-tiles a) {border-radius:var(--ob-radius)}
+.shell .overview .summary-tile {background:var(--graphite)}
+.shell .overview .metric-chips a {border-radius:6px}
+.shell .overview :is(.tone-list,.cities-tile) a:not([aria-disabled=true]):hover {text-decoration:underline;text-underline-offset:4px}
+.shell .empty-feed {padding:24px 12px;text-align:center;background:var(--wash);border-radius:8px}
+.shell .empty-feed p {margin:0 0 12px}
+@media(max-width:620px){
+  .shell .project-tools :is(input,button) {flex-basis:100%;max-width:none;justify-content:center}
+  .shell .first-project img {display:none}
+  .shell .overview .overview-filters select {font-size:16px}
+}

@@ -1,0 +1,87 @@
+name: OpenBrand — проверка кандидата
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash scripts/install-scanner.sh
+      - run: python3 scripts/check_secrets.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.15"
+      - run: npm --prefix frontend ci
+      - if: runner.os == 'macOS'
+        run: |
+          uv run --locked --managed-python --python 3.12.16 python apps/macos/build.py
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" dist/OpenBrand-macOS-arm64.dmg
+          ditto "$RUNNER_TEMP/image/OpenBrand.app" "$RUNNER_TEMP/OpenBrand.app"
+          hdiutil detach "$RUNNER_TEMP/image"
+          codesign --verify --strict "$RUNNER_TEMP/OpenBrand.app"
+          python3 apps/macos/smoke.py "$RUNNER_TEMP/OpenBrand.app"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis squashfs-tools
+          uv run --locked --managed-python --python 3.12.16 python apps/desktop/build.py
+          dist/OpenBrand-Linux-x64.AppImage --appimage-extract > /dev/null
+          python3 apps/macos/smoke.py squashfs-root
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ runner.os }}
+          path: |
+            dist/OpenBrand-macOS-arm64.dmg
+            dist/OpenBrand-Linux-x64.AppImage
+            dist/OpenBrand-Windows-x64.exe
+          if-no-files-found: error
+          retention-days: 1
+  windows:
+    runs-on: windows-2025
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-Linux
+      - shell: pwsh
+        run: |
+          $app = "$env:LOCALAPPDATA\Programs\OpenBrand"
+          $proc = Start-Process .\OpenBrand-Windows-x64.exe -ArgumentList '/S' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Install failed" }
+          python apps/macos/smoke.py "$app"
+          if ($LASTEXITCODE -ne 0) { throw "Smoke failed" }
+          Start-Process "$app\Uninstall.exe" -ArgumentList '/S' -Wait
+  candidate:
+    needs: windows
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: build-*
+          merge-multiple: true
+          path: dist
+      - working-directory: dist
+        run: |
+          test "$(find . -type f | wc -l)" -eq 3
+          sha256sum OpenBrand-Linux-x64.AppImage OpenBrand-Windows-x64.exe OpenBrand-macOS-arm64.dmg > SHA256SUMS
+          sha256sum --strict --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-${{ github.sha }}
+          path: dist/
+          retention-days: 5

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenBrand × НЕШТАТ — сбор информации о компаниях</title>
+  <meta property="og:title" content="OpenBrand × НЕШТАТ">
+  <meta property="og:description" content="От упоминания до отчёта. Попробуйте мониторинг на вымышленных данных без регистрации.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://neshtat.github.io/openbrand/">
+  <meta property="og:image" content="https://neshtat.github.io/openbrand/overview-1440-light.png">
+  <meta name="description" content="Собирайте информацию о компаниях, продуктах и конкурентах из открытых источников. Как запустить OpenBrand и настроить мониторинг.">
+  <link rel="icon" href="/site/marks/dish-white.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site/start.css">
+  <link rel="stylesheet" href="/site/signal.css">
+  <link rel="stylesheet" href="/site/brief.css">
+  <link rel="stylesheet" href="/site/editions.css">
+  <link rel="stylesheet" href="/site/dossier.css">
+  <link rel="stylesheet" href="/site/explorer.css">
+  <link rel="stylesheet" href="/site/study.css">
+  <link rel="stylesheet" href="/site/plates.css">
+  <link rel="stylesheet" href="/site/blueprint.css">
+  <script defer src="/site/start.js"></script>
+  <script defer src="/site/brief.js"></script>
+  <script defer src="/site/editions.js"></script>
+  <script defer src="/site/companies.js"></script>
+  <script defer src="/site/plates.js"></script>
+  <script defer src="/site/study.js"></script>
+  <script defer src="/site/explorer.js"></script>
+</head>
+<body id="top" data-map>
+  <header>
+    <a class="brand" href="#top"><img src="marks/dish.svg" width="36" height="36" alt="">OpenBrand</a>
+    <span aria-hidden="true">×</span>
+    <a class="company" href="https://neshtat.ru/ru/"><img src="neshtat.svg" width="78" alt="НЕШТАТ"></a>
+    <button id="theme" aria-label="Тёмная тема" aria-pressed="false">◐</button>
+    <button class="code" data-open="code"><span aria-hidden="true">&lt;/&gt;</span> Код</button>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="tag"><b>OpenBrand</b> Мониторинг источников</div>
+      <h1>Информация о&nbsp;компании <span>в одном месте</span></h1>
+      <p>OpenBrand собирает сведения из открытых источников. Следите за компаниями и конкурентами, находите связи и проверяйте события по публикациям.</p>
+      <div class="actions">
+        <button data-open="install">Установка <span aria-hidden="true">↓</span></button>
+        <button data-open="guide">Как работает</button>
+      </div>
+    </div>
+    <figure class="artwork">
+      <div class="plate"><canvas aria-hidden="true"></canvas></div>
+      <div class="dossier">
+        <div class="case-heading"><span>Вектор 42 / Пермь</span><span class="case-index"></span></div>
+        <div class="case-timeline" role="group" aria-label="Публикации за день"></div>
+        <div class="case-content" id="case-content" aria-live="polite" aria-atomic="true">
+          <h2></h2>
+          <p></p>
+        </div>
+        <button class="case-toggle" aria-controls="case-content"></button>
+      </div>
+      <figcaption>«Вектор 42» · Вымышленный пример</figcaption>
+    </figure>
+    <div class="signal" aria-hidden="true">
+      <img data-src="antenna.webp" alt="">
+      <canvas></canvas>
+      <div class="receiver"><b></b></div>
+    </div>
+    <section class="brief" aria-label="Пример мониторинга">
+      <canvas class="stream" aria-hidden="true"></canvas>
+      <div class="story">
+        <div class="story-head"><span>«Вектор 42» · Вымышленный пример</span><time>08:30</time></div>
+        <div id="story-content" class="story-text" aria-live="polite" aria-atomic="true">
+          <strong>Сводка</strong>
+          <p>«Вектор 42» открыл склад в Перми для поставок по Уралу.</p>
+        </div>
+        <div class="story-tools">
+          <button class="source" aria-controls="story-content">К публикации</button>
+          <span class="position"></span>
+          <button class="previous" aria-label="Предыдущая публикация">←</button>
+          <button class="next" aria-label="Следующая публикация">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="install" aria-labelledby="install-title">
+    <button class="close" aria-label="Закрыть">×</button>
+    <small class="sheet-id">OB / 01 &nbsp; Запуск</small>
+    <h2 id="install-title">Установка на macOS</h2>
+    <p>Для Apple Silicon откройте DMG из <a href="https://github.com/NESHTAT/openbrand/releases">выпусков OpenBrand</a>, перетащите приложение в «Программы» и откройте его. В меню OpenBrand выберите «Данные первого входа». После входа смените пароль.</p>
+    <p>Для запуска из исходников:</p>
+    <ol>
+      <li>Установите Python 3, uv, Node.js 22.12 или новее и npm.</li>
+      <li>В папке проекта дважды нажмите <code>openBrand.command</code> или выполните в терминале из этой папки:</li>
+    </ol>
+    <pre>python3 background.py</pre>
+    <p>Откройте локальный адрес в браузере:</p>
+    <pre>http://127.0.0.1:18740/projects</pre>
+    <p>Остановить без удаления данных:</p>
+    <pre>python3 background.py --stop</pre>
+  </dialog>
+  <dialog id="code" aria-labelledby="code-title">
+    <button class="close" aria-label="Закрыть">×</button>
+    <small class="sheet-id">OB / 03 &nbsp; Структура проекта</small>
+    <h2 id="code-title">Исходный код</h2>
+    <p><a href="https://github.com/NESHTAT/openbrand">Открыть OpenBrand на GitHub</a>. Инструкции для локального запуска находятся в README.</p>
+    <dl>
+      <dt>README.md</dt><dd>Инструкция по запуску</dd>
+      <dt>frontend/src</dt><dd>Интерфейс приложения</dd>
+      <dt>apps/api</dt><dd>Сервер и API</dd>
+      <dt>apps/macos</dt><dd>Меню macOS</dd>
+    </dl>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Закрыть">×</button>
+    <small class="sheet-id">OB / 02 &nbsp; Инструкция</small>
+    <h2 id="guide-title">Первый проект</h2>
+    <ol>
+      <li><b>Выберите объект.</b> В приложении откройте «Проекты» → «Новый проект». Укажите компанию, продукт или тему.</li>
+      <li><b>Настройте сбор.</b> Уточните варианты названия и регион. Проверьте поисковые запросы и добавьте разрешённые источники.</li>
+      <li><b>Проверьте результат.</b> В разделе «Автоматизация» запустите тестовый сбор. Если публикации подходят, включите мониторинг.</li>
+      <li><b>Изучите события.</b> Выберите тему в «Обзоре» и перейдите к публикациям в разделе «Упоминания».</li>
+    </ol>
+  </dialog>
+  <template id="map-template">
+    <nav class="product-links" aria-label="Ресурсы OpenBrand">
+      <a href="?section=docs">Документация</a>
+      <a class="github-link" href="https://github.com/NESHTAT/openbrand" target="_blank" rel="noopener noreferrer" aria-label="OpenBrand на GitHub, в новой вкладке" title="OpenBrand на GitHub">GitHub</a>
+      <a href="?section=downloads"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать</a>
+    </nav>
+    <button id="sections" aria-controls="directory" aria-expanded="false">Разделы</button>
+    <nav id="directory" aria-label="Разделы сайта">
+      <button data-section="home">Карта компании</button>
+      <button data-section="about">О проекте</button>
+      <details open><summary>Возможности</summary>
+        <button data-section="research">Исследование</button>
+        <button data-section="monitor">Мониторинг</button>
+        <button data-section="analytics">Аналитика</button>
+        <button data-section="reports">Отчёты</button>
+      </details>
+      <button data-section="guide">Как работает</button>
+      <button data-section="downloads">Скачать</button>
+      <details><summary>Установка</summary>
+        <button data-section="install">macOS</button>
+        <button data-section="source">Из исходников</button>
+      </details>
+      <button data-section="docs">Документация</button>
+      <button data-section="code">Исходный код</button>
+      <button data-section="faq">Вопросы</button>
+    </nav>
+    <div id="workspace">
+      <section id="overview">
+        <div class="site-cover">
+          <div class="cover-copy">
+            <div class="cover-label">OpenBrand × НЕШТАТ</div>
+            <h1 tabindex="-1">Что пишут<br> о&nbsp;компании?</h1>
+            <p>OpenBrand собирает новости, отзывы и обсуждения. Узнайте, как часто пишут о вас и конкурентах, и проверьте выводы по первоисточникам.</p>
+            <div class="cover-actions">
+              <button id="try-study">Пройти демо <span aria-hidden="true">→</span></button>
+              <button id="see-app" aria-haspopup="dialog">Интерфейс</button>
+            </div>
+          </div>
+          <svg class="site-dish" viewBox="0 0 600 600" aria-hidden="true" fill="none" stroke="currentColor">
+            <g opacity=".45" stroke-dasharray="4 7">
+              <circle cx="300" cy="300" r="248"/>
+              <path d="M30 300H570M300 30V570M65 552 530 42"/>
+            </g>
+            <path d="M45 300h14m-7-7v14M541 300h14m-7-7v14M293 52h14m-7-7v14M293 548h14m-7-7v14"/>
+            <g transform="translate(245 471)">
+              <g opacity=".42"><ellipse rx="137" ry="40"/><ellipse rx="104" ry="30"/><ellipse rx="174" ry="51"/></g>
+              <g fill="var(--blueprint)">
+                <path d="M-78 0v12a78 23 0 0 0 156 0V0"/><ellipse rx="78" ry="23"/>
+                <path d="M-57 0 -26-113H26L57 0Q0 28-57 0Z"/>
+                <path d="M-40 6 -19-94 1 13 19-94 40 6M-32-37 33-61M-33-61 32-37"/>
+                <circle cy="-111" r="34"/><circle cy="-111" r="23"/>
+              </g>
+            </g>
+            <g transform="translate(305 255) rotate(34)">
+              <path d="M-184 0C-145 170 145 170 184 0" fill="var(--blueprint)" stroke-width="2"/>
+              <g class="dish-ribs" opacity=".55"></g>
+              <ellipse rx="184" ry="65" fill="var(--blueprint)" stroke-width="2"/>
+              <g class="dish-grid" opacity=".65"></g>
+              <g class="dish-waves" stroke-width="3" stroke-linecap="round">
+                <path d="M-61 -74A96 96 0 0 1 61 -74"/>
+                <path d="M-89 -107A139 139 0 0 1 89 -107"/>
+                <path d="M-116 -140A182 182 0 0 1 116 -140"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <nav class="product-steps" aria-label="Этапы демо">
+          <a href="?section=research"><small>01</small>Исследование</a>
+          <a href="?section=monitor"><small>02</small>Мониторинг</a>
+          <a href="?section=analytics"><small>03</small>Аналитика</a>
+          <a href="?section=reports"><small>04</small>Отчёты</a>
+        </nav>
+        <div class="map-note">
+          <div class="company-choice">Вымышленный пример
+            <div class="company-switch">
+              <button id="demo-company" type="button" aria-expanded="false" aria-haspopup="listbox"
+                aria-controls="company-options"></button>
+              <div id="company-options" role="listbox" aria-label="Выбрать вымышленную компанию" hidden></div>
+            </div>
+          </div>
+          <span>Открытие склада · Пермь</span>
+        </div>
+      </section>
+      <div id="viewport">
+        <div id="tree">
+          <div class="warehouse" aria-hidden="true"></div>
+          <svg aria-hidden="true"></svg>
+          <button id="root" aria-expanded="true" aria-controls="branches">Вектор 42</button>
+          <div id="branches"></div>
+        </div>
+      </div>
+      <section id="tour" aria-labelledby="tour-title">
+        <div>
+          <h2 id="tour-title">Как выглядит OpenBrand</h2>
+          <div class="screen-options" role="group" aria-label="Экраны приложения"></div>
+          <a href="?section=guide">Как запустить первый проект</a>
+        </div>
+        <figure>
+          <button type="button" aria-haspopup="dialog" aria-label="Увеличить снимок интерфейса">
+            <img loading="lazy" alt="">
+          </button>
+          <figcaption>«Вектор 42» · Вымышленные данные</figcaption>
+        </figure>
+      </section>
+      <article id="reading" hidden></article>
+      <button id="restore" hidden>Вернуться к карте</button>
+    </div>
+    <dialog id="app-preview" aria-labelledby="preview-title">
+      <div class="preview-head">
+        <h2 id="preview-title">Интерфейс OpenBrand</h2>
+        <button aria-label="Закрыть просмотр" autofocus>×</button>
+      </div>
+      <div class="screen-options" role="group" aria-label="Экраны приложения"></div>
+      <p aria-live="polite"></p>
+      <img alt="Интерфейс OpenBrand: фильтры и сводка мониторинга проекта «Вектор 42»">
+      <small>«Вектор 42» · Вымышленные данные</small>
+    </dialog>
+    <!-- Only after release approval: {version,notes,checksums,files:[{system,architecture,url}]}. -->
+    <script type="application/json" id="published-release">null</script>
+    <template id="download-options">
+      <div class="install-grid">
+        <section class="desktop-option">
+          <div class="iso-plate" aria-hidden="true"></div>
+          <h3>На компьютере</h3>
+          <p>Сборки для компьютера и контрольные суммы — в разделе <a href="https://github.com/NESHTAT/openbrand/releases">выпусков GitHub</a>.</p>
+          <a data-go="install">Запуск на macOS</a>
+          <div class="system-files"></div>
+        </section>
+        <section>
+          <div class="iso-plate" aria-hidden="true"></div>
+          <h3>Из исходников</h3>
+          <p>Запустите интерфейс, локальную базу и планировщик из репозитория. Приложение доступно только на вашем компьютере.</p>
+          <button type="button" class="server-guide">Инструкция по запуску</button>
+          <a data-go="code">Исходный код</a>
+          <a data-go="guide">Первый проект</a>
+        </section>
+        <section class="browser-option">
+          <div class="iso-plate" aria-hidden="true"></div>
+          <h3>Без установки</h3>
+          <p>Выберите компанию и проследите путь от публикации до вывода. Демо работает в браузере без регистрации, на вымышленных данных.</p>
+          <a data-go="research">Открыть демо</a>
+          <button type="button" class="view-screens" aria-haspopup="dialog">Посмотреть интерфейс</button>
+        </section>
+      </div>
+      <details class="launch-commands">
+        <summary>Команды запуска</summary>
+        <p>Выполните команды из корня репозитория OpenBrand. Для запуска нужен свободный порт 18740.</p>
+        <h3>macOS без Docker</h3>
+        <p>Нужны Python 3, uv, Node.js 22.12 или новее и npm.</p>
+        <pre>python3 background.py</pre>
+        <p>Остановить приложение:</p>
+        <pre>python3 background.py --stop</pre>
+        <h3 tabindex="-1">Запуск в терминале</h3>
+        <p>Нужны uv, Node.js 22.12 или новее и npm. Соберите интерфейс, затем запустите сервер:</p>
+        <pre>npm --prefix frontend ci</pre>
+        <pre>npm --prefix frontend run build</pre>
+        <pre>uv run --locked --python 3.12 native.py</pre>
+        <p>Откройте <code>http://127.0.0.1:18740/projects</code>. Для остановки нажмите Ctrl+C.</p>
+      </details>
+    </template>
+    <template id="first-project">
+      <h2>Первый проект</h2>
+      <p>После входа в приложение откройте «Проекты» и нажмите «Новый проект». Для настройки нужны права на создание проектов.</p>
+      <ol class="launch-steps">
+        <li><h3>Объект</h3>
+          <p>Укажите компанию, продукт или тему. Если у компании есть тёзки, добавьте регион и сферу деятельности. В автоматическом режиме нажмите «Подготовить автоматически» и сверьте найденный профиль с официальным сайтом.</p>
+        </li>
+        <li><h3>Стратегия</h3>
+          <p>Проверьте запросы и адреса источников. Разрешите сбор только там, где он допустим. Нажмите «Проверить источники», чтобы сравнить совпадения на выборке без сохранения публикаций.</p>
+          <button data-screen="sources">Посмотреть подключения</button>
+        </li>
+        <li><h3>Проверка и запуск</h3>
+          <p>Нажмите «Создать проект», затем «Тестовый сбор». Проверьте примеры и статус каждого источника. Пробные публикации не попадают в ленту.</p>
+          <p>Когда все подключения проверены и среди них есть сетевой источник, нажмите «Запустить мониторинг». После первого регулярного сбора откройте «Упоминания».</p>
+          <button data-screen="mentions">Посмотреть ленту</button>
+        </li>
+      </ol>
+    </template>
+  </template>
+</body>
+</html>

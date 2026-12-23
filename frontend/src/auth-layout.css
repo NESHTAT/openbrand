@@ -1,0 +1,135 @@
+.login.auth-layout,.shell {
+  --blueprint:#203cd3;
+}
+.login.auth-layout {
+  display:grid;
+  grid-template-columns:46% minmax(0,1fr);
+}
+html[data-theme=dark] :is(.auth-layout,.shell) {--blueprint:#142369}
+.auth-cover,.profile-cover {
+  position:relative;
+  display:grid;
+  place-items:center;
+  background-color:var(--blueprint);
+  background-image:radial-gradient(#ffffff30 .85px,transparent 1px);
+  background-size:24px 24px;
+  color:white;
+}
+.auth-layout .auth-cover .brand-home {
+  position:absolute;
+  inset:clamp(28px,4vw,70px) auto auto clamp(28px,4vw,70px);
+  margin:0;
+}
+.auth-cover .corporate-brand {
+  margin:0;
+  gap:9px;
+  font:650 24px/1 var(--ob-sans);
+  letter-spacing:-.05em;
+  color:inherit;
+}
+.auth-cover .brand-symbol {width:32px;height:32px;filter:brightness(0) invert(1)}
+.auth-cover .signal-plate {width:96%;max-height:70svh;display:block}
+@media(prefers-reduced-motion:no-preference){
+  .signal-waves path {animation:radio-pulse 4s ease-in-out infinite}
+  .signal-waves path:nth-child(2) {animation-delay:.4s}
+  .signal-waves path:nth-child(3) {animation-delay:.8s}
+}
+@keyframes radio-pulse {0%,75%,100% {opacity:.55} 35% {opacity:1}}
+.auth-layout .entry.account-entry {
+  width:min(392px,calc(100% - 72px));
+  padding:76px 0;
+  min-width:0;
+}
+.auth-layout .entry.account-entry::before {content:none}
+.auth-layout .signup-progress {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:var(--app-accent);
+  font:500 12px/1.5 var(--mono);
+  margin-bottom:18px;
+}
+.signup-progress span {margin-right:9px}
+.signup-progress i {background:currentColor;width:34px;height:2px}
+.signup-progress .pending {background:var(--line)}
+.auth-layout .entry.account-entry h1 {
+  font:560 clamp(32px,3.3vw,44px)/1.12 var(--ob-sans);
+  letter-spacing:-.055em;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.auth-layout .entry.account-entry>p {text-align:left;font-size:15px;overflow-wrap:anywhere}
+.auth-layout .entry.account-entry form {margin:30px 0 12px;gap:17px}
+.auth-layout .signup-address {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:0 12px;
+  color:var(--dim);
+  font-size:15px;
+  overflow-wrap:anywhere;
+  border-bottom:1px solid var(--line);
+}
+.auth-layout .signup-address button {min-height:44px;text-align:left;font-size:14px}
+.auth-layout .entry .primary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:12px 18px;
+  background:var(--app-accent);
+  color:var(--surface);
+}
+.auth-layout .entry .auth-switch {text-align:left}
+.auth-layout .entry .text-link {color:var(--app-accent)}
+.auth-layout .entry.account-entry>.text-link {margin-left:0}
+.auth-layout .entry.account-entry .reset-help {font-size:13px}
+.auth-layout .entry .login-extras .forgot-link {text-decoration:none}
+.auth-layout .entry .login-extras .forgot-link:hover {text-decoration:underline}
+.auth-layout .entry .login-extras input[type=checkbox] {accent-color:var(--app-accent)}
+@media(min-width:801px){
+  .auth-cover {
+    position:sticky;
+    top:0;
+    align-self:start;
+    height:100dvh;
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .login.auth-layout {
+    --auth-ease:cubic-bezier(.22,.75,.22,1);
+    --auth-color:260ms ease;
+    transition:background-color var(--auth-color),color var(--auth-color);
+  }
+  .auth-layout .auth-cover {transition:background-color var(--auth-color)}
+  .auth-layout .entry.account-entry {animation:auth-enter 310ms var(--auth-ease) backwards}
+  .auth-layout .login-theme svg {animation:theme-enter 240ms var(--auth-ease)}
+  .auth-layout :is(h1,p,label,small,.auth-switch,.signup-progress,.password-meter) {
+    transition:color var(--auth-color);
+  }
+  .auth-layout .entry input,.auth-layout button,.auth-layout .strength-bars i {
+    transition:background-color var(--auth-color),color var(--auth-color),border-color 160ms ease,opacity 160ms ease;
+  }
+  .auth-layout .entry .primary svg {transition:translate 210ms var(--auth-ease)}
+  .auth-layout .entry .primary:hover:not(:disabled) svg {translate:3px 0}
+  .auth-layout .entry [role=alert] {animation:auth-enter 175ms var(--auth-ease)}
+}
+@keyframes auth-enter {
+  from {opacity:0;filter:blur(3px)}
+  to {opacity:1;filter:blur(0)}
+}
+@keyframes theme-enter {
+  from {opacity:.25;rotate:-35deg}
+  to {opacity:1;rotate:0deg}
+}
+@media(max-width:800px){
+  .login.auth-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .auth-cover {display:block;background:none;color:var(--fg)}
+  .auth-layout .auth-cover .brand-home {position:static;margin:20px 70px 0 22px}
+  .auth-cover .corporate-brand {font-size:20px}
+  .auth-cover .brand-symbol {width:28px;height:28px}
+  html[data-theme=light] .auth-cover .brand-symbol {filter:none}
+  .auth-layout .signal-plate {display:none}
+  .auth-layout .entry.account-entry {width:min(392px,calc(100% - 44px));padding:36px 0 70px}
+}

@@ -1,0 +1,88 @@
+:root {
+  --ob-bg:#eef0ef; --ob-surface:#fafbfa; --ob-wash:#e2e5e3; --ob-line:#c8cdca;
+  --ob-fg:#181b1a; --ob-dim:#505955; --ob-live:#17624b; --ob-live-bg:#e0efe7;
+  --ob-sans:Geist,Arial,sans-serif; --ob-mono:"Geist Mono",monospace;
+  --ob-target:44px; --ob-radius:10px; --ob-focus:2px solid var(--ob-fg);
+}
+html[data-theme=dark] {
+  --ob-bg:#171a19; --ob-surface:#222624; --ob-wash:#2b302e; --ob-line:#484f4b;
+  --ob-fg:#f1f3f1; --ob-dim:#c1cac5; --ob-live:#a9e3c9; --ob-live-bg:#1d4133;
+}
+:root,html[data-theme=dark] {
+  --bg:var(--ob-bg); --surface:var(--ob-surface); --wash:var(--ob-wash); --line:var(--ob-line);
+  --fg:var(--ob-fg); --dim:var(--ob-dim); --graphite:#171b19;
+  --mono:var(--ob-mono);font-family:var(--ob-sans);
+}
+.login {position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh;height:auto;padding:0;background:var(--surface)}
+.login .entry.account-entry {position:relative;width:min(360px,calc(100% - 44px));margin:auto;padding:32px 0}
+.login .entry .brand-home {position:static;margin:0 auto 34px}
+.login .entry .corporate-brand {margin:0;font:680 27px/1 var(--ob-sans);letter-spacing:-.05em;color:var(--fg)}
+.login .entry .brand-symbol {width:36px;height:36px}
+html[data-theme=dark] .login .entry .brand-symbol {filter:brightness(0) invert(1)}
+.login .auth-tabs {display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--wash);border-radius:11px;margin-bottom:24px}
+.login .auth-tabs button {min-height:44px;border:0;border-radius:8px;color:var(--dim);font:500 15px/1.3 var(--ob-sans);background:transparent;box-shadow:none;padding:6px}
+.login .auth-tabs button:hover {color:var(--fg)}
+.login .auth-tabs button[aria-pressed=true] {background:var(--surface);color:var(--fg);box-shadow:0 1px 4px #0001}
+.data-field {position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;color:var(--fg)}
+.data-field span {position:absolute;white-space:nowrap;font:400 clamp(13px,1vw,17px)/1.25 var(--mono);opacity:.14;animation:signal-fade ease-in-out both}
+.data-field .fragment {font-size:clamp(12px,.96vw,16px);letter-spacing:-.02em}
+@keyframes signal-fade {
+  0% {opacity:0;transform:translateY(4px)}
+  35%,55% {opacity:.25}
+  100% {opacity:0;transform:translateY(-5px)}
+}
+@media(prefers-reduced-motion:reduce){.data-field span{animation:none}}
+.login .entry.account-entry::before {content:"";position:absolute;inset:0 -10px;background:var(--surface);box-shadow:0 0 42px 28px var(--surface);pointer-events:none;z-index:-1}
+.login .entry.account-entry {isolation:isolate}
+.shell .workspace main>h1,.login .entry h1 {
+  font-weight:690; letter-spacing:-.05em; text-wrap:balance;
+}
+.login .entry h1 {font-size:clamp(28px,3vw,32px);line-height:1.2;letter-spacing:-.04em;margin:0 0 12px}
+.login .entry form {gap:18px;margin:26px 0 18px}
+.login .entry label {display:grid;gap:7px;font:550 14px/1.45 Geist,sans-serif;letter-spacing:normal;color:var(--fg)}
+.login .entry input {width:100%;margin:0;box-sizing:border-box;border:1px solid var(--dim);border-radius:8px;padding:12px 14px;background:var(--surface);font:400 16px/1.45 Geist,sans-serif}
+.login .entry input:focus {border-color:var(--fg);outline:2px solid var(--fg);outline-offset:2px}
+.login .entry .primary {border-radius:8px;min-height:48px;font-size:16px;margin-top:4px}
+.login .password-field {display:grid;gap:7px}
+.login .password-field input {padding-right:52px}
+.login .password-field .reveal-password {right:3px;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:6px}
+.login .password-field .reveal-password:hover {background:var(--wash);color:var(--fg)}
+.login .entry .password-hint {color:var(--dim);font:400 13px/1.45 Geist,sans-serif;letter-spacing:normal}
+.login .entry .forgot-link {justify-self:end;margin-top:-8px;min-height:30px}
+.login .entry [role=alert]{padding:10px 12px;background:var(--surface);border-left:3px solid;color:#992d21;overflow-wrap:anywhere}
+html[data-theme=dark] .login .entry [role=alert]{color:#ffafa2}
+.shell .workspace main>small,.shell .project-cover span:first-child,.shell .note small {
+  font:500 .75rem/1.5 var(--mono); letter-spacing:.075em; text-transform:uppercase;
+}
+.shell,.shell.mini,.shell aside,.shell aside nav :is(a,.nav-pill),
+.shell :is(article,details,.ob-card,.trend-tile,.project-cover,.onboarding-cards>div),
+.shell :is(.work-tiles a,.metric-chips a,.note,.note-add,.city-line i,.search,.create-pill),
+.shell .ob :is(input,textarea,select,button:not(.project-cover,.ob-row)),
+.shell .overview .overview-filters :is(select,button),.shell aside .nav-pill,.shell aside nav a.active {
+  border-radius:0;
+}
+.shell .overview article,.shell .note {border:1px solid var(--line)}
+.shell .ob .project-cover {border-top:2px solid var(--fg); color:var(--fg)}
+.shell .project-cover strong {font-weight:680; line-height:1.13}
+.shell .project-cover span:first-child::before,.shell .section-title h2::before {
+  content:""; display:inline-block; width:.5em; height:.5em; background:currentColor; margin-right:.45em; vertical-align:.1em;
+}
+.shell .overview .metric-chips a {background:#dce0df; color:#111619}
+.shell .overview .metric-chips a:nth-child(2) {background:#c9d0d0}
+.shell .overview .metric-chips a:nth-child(3) {background:#b4bebe}
+.shell .overview .metric-chips a:not([aria-disabled=true]):hover {background:white; transform:none}
+.shell .ob .project-cover:hover {background:var(--wash); border-color:var(--fg); transform:none}
+:is(.login,.shell) :is(a,button,input,textarea,select,summary,[role=button]):focus-visible {
+  outline:var(--ob-focus); outline-offset:2px; box-shadow:0 0 0 2px var(--bg);
+}
+.shell .summary-tile a:focus-visible {outline-color:white; box-shadow:none}
+@media(max-height:650px) {
+  .login .entry.account-entry {padding:18px 0}
+  .login .entry .brand-home,.login .auth-tabs {margin-bottom:18px}
+  .login .entry form {gap:12px;margin:16px 0}
+}
+@media(max-width:620px) {
+  .shell .ob .project-cover {padding:16px}
+  .shell .project-cover strong {font-size:1.35rem}
+  .shell .overview .metric-chips span {overflow-wrap:anywhere; text-align:center}
+}

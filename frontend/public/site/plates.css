@@ -1,0 +1,41 @@
+.warehouse svg{position:absolute;inset:0;width:100%;height:100%}
+.warehouse:not([data-company="vector-42"])::before{display:none}
+.dark .about-print{filter:invert(1) hue-rotate(180deg)}
+.iso-plate{
+  position:absolute;top:clamp(28px,6svh,78px);right:0;width:26%;max-width:320px;
+  pointer-events:none;user-select:none;text-align:center;
+  font:12px/1.5 ArchiveMono,monospace;color:var(--accent);
+}
+.iso-plate svg{width:100%;height:auto;display:block}
+#reading .iso-plate span{display:block;margin-top:-4%}
+@media(min-width:861px){
+  #reading .study{animation-name:map-arrive}
+}
+@media(min-width:861px) and (max-height:800px){
+  #explorer:has(.iso-plate){padding-block:10px}
+}
+@media(max-width:860px){
+  .iso-plate{position:static;float:right;width:30%;max-width:165px;margin:0 0 12px 12px;font-size:11px}
+  #reading:has(.iso-plate) :is(ol,dl,pre,.study-controls,.cutoff){clear:both}
+}
+@media(prefers-reduced-motion:no-preference){
+  .warehouse svg{animation:ob-layer .45s cubic-bezier(.16,1,.3,1) backwards}
+  .warehouse .arrival{animation:ob-layer .45s cubic-bezier(.16,1,.3,1) backwards}
+  .warehouse:is([data-company="vector-42"],[data-company="sever"])[data-branch="2"] .arrival{animation:ob-truck .8s cubic-bezier(.22,1,.36,1) backwards}
+  .shutter{transform-box:fill-box;transform-origin:top;animation:open-gate .6s .15s ease-out both}
+  .iso-plate svg{animation:map-arrive .25s ease-out backwards}
+  .iso-plate .part{animation:ob-layer .4s cubic-bezier(.16,1,.3,1) calc(var(--i)*55ms) backwards}
+  .iso-plate .folder{animation:pull-file .45s ease-out backwards}
+  .iso-plate .receiver{transform-origin:118px 78px;animation:ob-turn .65s ease-out}
+  .iso-plate[data-scene="analytics"] .part{transform-box:fill-box;transform-origin:bottom;animation-name:ob-rise}
+  .iso-plate[data-scene="reports"] .part{animation-delay:calc(var(--i)*100ms)}
+  .iso-plate:is([data-scene="code"],[data-scene="install"],[data-scene="source"]) .part{animation-name:ob-assemble;animation-duration:.65s}
+  #reading:not([hidden]) > :is(p,ol,dl,pre){animation:quotation .34s ease-out backwards}
+  @keyframes ob-assemble{from{transform:translateY(-32px);opacity:0}}
+  @keyframes ob-turn{from{transform:rotate(-14deg)}}
+  @keyframes ob-rise{from{transform:scaleY(.04)}}
+  @keyframes pull-file{from{translate:0 16px}}
+  @keyframes open-gate{to{transform:scaleY(.16)}}
+  @keyframes ob-layer{from{opacity:0;transform:translateY(-13px)}}
+  @keyframes ob-truck{from{opacity:0;transform:translate(-28px,-14px)}}
+}

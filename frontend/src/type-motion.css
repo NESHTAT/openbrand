@@ -1,0 +1,82 @@
+/* Self-hosted Inter, SIL OFL 1.1. See public/fonts/Inter-LICENSE.txt. */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  --motion-fast: 140ms;
+  --motion-enter: 240ms;
+  --motion-travel: 280ms;
+}
+button, select, option, textarea, input, summary { font-family: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-weight: 640; letter-spacing: -.042em; line-height: 1.15; }
+h2, h3 { font-weight: 610; letter-spacing: -.025em; }
+nav a { font-weight: 500; line-height: 1.35; }
+nav a.active { font-weight: 590; }
+.primary, .create-pill, .outline-action, select { font-weight: 570; }
+.hero-value { font-weight: 590; letter-spacing: -.055em; }
+.hero-value span, .metric-chips span, .hero-delta, .tone-list a, .note small,
+.outline-action, .section-title>a, .other-topics { font-size: .8rem; }
+.hero-delta, .meta, .hint, .tone-list b, .city-line b, .metric-chips b,
+td, .stat b, .gauge b { font-variant-numeric: tabular-nums; }
+.tone-list b, .city-line b { font-weight: 550; }
+.gauge small { font-size: .66rem; letter-spacing: 0; }
+.record strong { font-weight: 575; line-height: 1.5; }
+.record p, main article>p { line-height: 1.55; }
+.eyebrow, main>small, .entry>small, aside small, aside .nav-caption {
+  font-weight: 600; letter-spacing: .085em;
+}
+.summary-tile a:focus-visible { outline-color: #fff; }
+
+/* One entrance per surface; the text never waits behind nested fades. */
+main, main>article, main>details { animation: none; }
+main>h1, .overview-top>*, .overview-middle>*, .work-tiles>a {
+  animation: settle var(--motion-enter) var(--ease) backwards;
+}
+.overview-top>:nth-child(2), .work-tiles>:nth-child(2) { animation-delay: 25ms; }
+.overview-top>:nth-child(3), .work-tiles>:nth-child(3) { animation-delay: 50ms; }
+.overview-middle>* { animation-delay: 35ms; }
+@keyframes settle { from { opacity: .78; translate: 0 4px; } to { opacity: 1; translate: 0; } }
+.nav-pill, .shell { transition-duration: var(--motion-travel); }
+.search, .note, .work-tiles a, .metric-chips a { transition-duration: var(--motion-enter); }
+button, nav a, select::picker-icon { transition-duration: var(--motion-fast); }
+button:disabled { transform: none; }
+/* Native disclosure: keep keyboard semantics and native fallback. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--motion-enter) var(--ease),
+      content-visibility var(--motion-enter) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+  @media (prefers-reduced-motion:reduce) {
+    details::details-content { transition: none; }
+  }
+}
+@media (max-width:1149px) {
+  .tone-list a { flex-wrap: wrap; gap: 3px; }
+  .metric-chips span { font-size: .74rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  nav a:hover, .note:hover, .note-add:hover, .work-tiles a:hover,
+  .metric-chips a:hover, .primary:hover, button:active:not(:disabled),
+  .create-pill:hover, .outline-action:hover, .round-action:hover, .avatar-link:hover { transform: none; }
+  .note:first-child, .note:nth-child(2) { transform: none; }
+}

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=OpenBrand
+Type=Application
+Exec=AppRun
+Icon=OpenBrand
+Terminal=false
+Categories=Office;

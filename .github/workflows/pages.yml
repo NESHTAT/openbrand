@@ -1,0 +1,48 @@
+name: OpenBrand — статическое демо
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Опубликовать проверенную сборку с разрешения владельца
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: openbrand-pages
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: bash scripts/install-scanner.sh
+      - run: python3 scripts/check_secrets.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm --prefix frontend ci
+      - run: npx playwright install --with-deps chromium --only-shell
+        working-directory: frontend
+      - run: python3 scripts/pages.py
+      - run: python3 scripts/check_secrets.py dist/pages
+      - run: |
+          python3 -m http.server 18741 --bind 127.0.0.1 --directory dist/pages &
+          trap 'kill "$!"' EXIT
+          node frontend/pages-e2e.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: inputs.publish
+        with:
+          path: dist/pages
+  publish:
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@v4

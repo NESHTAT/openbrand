@@ -1,0 +1,97 @@
+@font-face{font-family:Geist;src:url(/fonts/geist-cyrillic.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Geist;src:url(/fonts/geist-latin.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono-cyrillic.woff2);font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono-latin.woff2);font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{
+  font-family:Geist,Arial,sans-serif;--mono:"Geist Mono",monospace;
+  --bg:#fafaf8;--surface:#fff;--fg:#191918;--dim:#696864;--line:#deddd8;
+  --wash:#f0efeb;--ink:var(--fg);--accent:var(--fg);--paper:var(--bg);
+  --panel:var(--bg);--edge:var(--line);--shadow:none;--graphite:#222221
+}
+html[data-theme=dark]{
+  --bg:#171716;--surface:#252524;--fg:#f7f6f2;--graphite:#101010;
+  --dim:#c0bfba;--line:#41413f;--wash:#30302e;--shadow:none
+}
+body:before{display:none}
+.shell .workspace{margin:0;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--bg)}
+.shell:not(.peek) aside{background:var(--wash)}
+.shell aside .rail-toggle{background:var(--bg)}
+.shell aside nav a,.shell .nav-pill{border-radius:10px;box-shadow:none}
+.shell :is(article,details,.ob-card){border-radius:18px}
+.shell .ob-card,.shell .trend-tile,.shell .project-cover,.shell .onboarding-cards>div{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.shell .ob :is(input,textarea,select){border-radius:10px}
+.shell .ob button:not(.project-cover,.ob-row){border-radius:24px}
+.shell .ob-item,.shell .ob .ob-row{border-color:var(--line)}
+.shell .ob .ob-row span{color:var(--dim)}
+.shell .feed-panel .ob-item{border-radius:0}
+.shell :is(.summary-tile,.work-tiles a){background:var(--graphite)}
+.shell .metric-chips a{background:#e8dfd5}
+.shell .metric-chips a:nth-child(2){background:#e5d6d9}
+.shell .metric-chips a:nth-child(3){background:#d8d0e5}
+.shell .metric-chips a:hover{background:#fafaf8}
+.shell .note{transform:none;background:var(--wash)}
+.shell :is(.ob-stats b,.metric-chips b,.hero-value,.gauge b,.post-meta time,main>small){font-family:var(--mono);font-weight:400}
+.shell .hero-value span{font-family:Geist,sans-serif}
+.shell .project-profile{margin:18px 0;padding:16px 20px;background:var(--wash);overflow-wrap:anywhere;border:0}
+.project-profile summary{display:flex;gap:12px;align-items:center;cursor:pointer;flex-wrap:wrap}
+.project-profile summary strong{font-size:20px;letter-spacing:-.03em;font-weight:550;margin-right:auto}
+.project-profile summary span{font-size:13px;font-weight:400;color:var(--dim)}
+.project-profile summary:after{content:"+";font-size:20px}
+.project-profile[open] summary:after{content:"−"}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px;border-top:1px solid var(--line);padding-top:18px;margin-top:16px}
+.profile-grid h3{margin:0;font-size:16px}
+.profile-grid p{line-height:1.55;font-size:14px;color:var(--dim);margin:8px 0}
+.profile-grid a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.shell .workspace main>h1,.login .entry h1{
+  font:530 clamp(30px,3.1vw,50px)/1.08 Geist,sans-serif;
+  letter-spacing:-.052em;overflow-wrap:anywhere
+}
+.shell aside .corporate-brand img,.login .poster .corporate-brand img{filter:brightness(0)}
+html[data-theme=dark] :is(.shell aside,.login .poster) .corporate-brand img{filter:brightness(0) invert(1)}
+
+.login{
+  width:100%;margin:0 auto;min-height:100dvh;
+  grid-template-columns:55% 45%;border:0;
+  border-radius:0;background:var(--bg);color:var(--fg)
+}
+.login .poster{
+  position:relative;justify-content:center;align-items:stretch;gap:4vh;
+  margin:16px;padding:90px 0 5vh;background:#222221;color:#fafaf8;border-radius:26px
+}
+.login .brand-home{position:absolute;top:24px;left:3vw;color:inherit}
+.login .poster .brand{margin:0;font-size:20px;gap:8px}
+.login .poster .corporate-brand .brand-symbol{width:32px;height:32px;filter:brightness(0) invert(1)}
+.login .poster .motto{
+  color:inherit;max-width:none;margin:0 5vw;
+  font:540 min(4.85vw,86px)/1.04 Geist,sans-serif;letter-spacing:-.055em
+}
+.motto span{color:#c1bfbb}
+.login .entry>p{color:var(--dim)}
+.login .entry h1{font-family:Geist,sans-serif;font-weight:540}
+.login .poster .login-signal{display:block;height:min(46vh,42vw);object-fit:contain}
+.login .entry{width:min(380px,calc(100% - 56px));margin:auto;padding:38px 0}
+.login .entry form{gap:22px}
+.login .entry input{
+  background:transparent;border:0;border-bottom:1px solid var(--dim);border-radius:0;
+  min-height:46px;padding-left:0;color:var(--fg);font-size:16px
+}
+.login .entry input::placeholder{color:var(--dim)}
+.login .entry .primary{border-radius:26px;min-height:46px;background:var(--ink);color:var(--paper)}
+.login .primary:hover{opacity:.82}
+html[data-theme=dark] :is(.account-entry,.ob) [role=alert]{color:#ffafa2}
+@media(max-width:900px){
+  .login{display:flex;flex-direction:column;justify-content:flex-start}
+  .login .poster{padding:0 0 16px;border:0;gap:0;flex:none;margin:10px;border-radius:18px}
+  .login .brand-home{position:static;margin:18px 24px}
+  .login .poster .motto{display:none}
+  .login .poster .login-signal{height:clamp(90px,20svh,200px)}
+  .login .account-entry{margin:0 auto;padding:24px 0}
+}
+@media(max-width:900px) and (max-height:720px){
+  .login .brand-home{margin:8px 24px}
+  .login .poster .login-signal{height:15svh}
+  .login .account-entry{padding:14px 0}
+  .login .entry form{margin:18px 0;gap:16px}
+  .login .about-link{margin-top:16px}
+}

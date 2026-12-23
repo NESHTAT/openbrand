@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 154" fill="none" stroke="#18191b" stroke-width="1" stroke-linejoin="round">
+  <defs>
+    <pattern id="ribs" width="3" height="8" patternUnits="userSpaceOnUse">
+      <path d="M1 0v8" stroke-width=".55"/>
+    </pattern>
+    <pattern id="roof" width="8" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 4 8 0" opacity=".42" stroke-width=".75"/>
+    </pattern>
+    <g id="bay">
+      <path d="M0 0h14v22H0z" fill="#17181a"/>
+      <path d="M2 3h10M2 6h10M2 9h10M2 12h10M2 15h10" stroke="#f7f7f5" stroke-width=".65"/>
+      <path d="M-1 -3h16" stroke-width="2"/>
+    </g>
+  </defs>
+  <g stroke-width=".75" opacity=".44">
+    <path d="m3 92 140-70M28 117l168-84M84 144l145-72M8 71l150 75M92 10l142 71M21 109l193-96" stroke-dasharray="3 4"/>
+    <path d="M29 40v77M129 6v39M205 33v79M105 82v66"/>
+    <path d="M3 51h10m-5-5v10M219 110h10m-5-5v10M66 21h10m-5-5v10"/>
+  </g>
+  <path d="m29 64 100-50 76 38-100 50z" fill="#f7f7f5"/>
+  <path d="m29 64 100-50 76 38-100 50z" fill="url(#roof)"/>
+  <path d="m29 64 76 38v35l-76-38z" fill="#f7f7f5"/>
+  <path d="m29 64 76 38v35l-76-38z" fill="url(#ribs)" opacity=".55"/>
+  <path d="m105 102 100-50v35l-100 50z" fill="#f7f7f5"/>
+  <path d="m29 67 76 38 100-50M29 96l76 38 100-50M48 73.5l100-50m-81 60 100-50m-81 60 100-50"/>
+  <g transform="matrix(1 -.5 0 1 112 111.5)">
+    <use href="#bay"/><use href="#bay" x="19"/><use href="#bay" x="38"/><use href="#bay" x="57"/><use href="#bay" x="76"/>
+  </g>
+  <g transform="matrix(1 .5 0 1 39 75)" stroke="#2447ff" stroke-width="3">
+    <path d="M10 19V0L0 13h14M18 5V1h12v8L18 17v2h13"/>
+    <path d="M40 1h18v6H40z" fill="#2447ff" stroke="none"/>
+  </g>
+  <g fill="#f7f7f5">
+    <path d="m83 50 42-21 8 4-42 21zM91 54v4l42-21v-4zM83 50v4l8 4v-4z"/>
+    <path d="m121 68 42-21 8 4-42 21zM129 72v4l42-21v-4zM121 68v4l8 4v-4z"/>
+  </g>
+</svg>

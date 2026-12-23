@@ -1,0 +1,210 @@
+.shell .ob .monitor-setup {
+  container-type:inline-size;
+  overflow-wrap:anywhere;
+}
+.monitor-setup .setup-path {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.shell .ob .setup-path button {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  padding:12px 0;
+  margin:0;
+  text-align:left;
+  color:var(--app-muted);
+  border:0;
+  border-top:1px solid var(--app-rule);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+.monitor-setup .setup-path span {font:13px var(--mono)}
+.shell .ob .setup-path button:is([aria-current],:hover:not(:disabled)) {
+  color:var(--app-accent);
+  border-color:currentColor;
+}
+.shell .ob .monitor-setup>.ob-card {
+  background:none;
+  border:0;
+  border-top:1px solid var(--app-rule);
+  border-radius:0;
+  padding:24px 0;
+  margin:0;
+  box-shadow:none;
+}
+.shell .monitor-setup .ob-fields {gap:8px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.object-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) minmax(235px,1fr);
+  gap:clamp(20px,4cqi,54px);
+  align-items:start;
+}
+.shell .monitor-setup .setup-subject {grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.monitor-setup .setup-subject :is(label:first-child,label:last-child,#subject-help) {grid-column:1/-1}
+.shell .monitor-setup .setup-subject #subject-help {margin:-8px 0 0;font-size:13px}
+.shell .monitor-setup .object-editor h2 {font:560 clamp(24px,3cqi,34px)/1.15 var(--ob-sans);letter-spacing:-.045em}
+.shell .monitor-setup .object-editor #research-help {max-width:78ch}
+.shell .monitor-setup .object-editor .ob-primary svg {flex:none}
+.shell .monitor-setup .object-snapshot {
+  padding:clamp(18px,2.4cqi,32px);
+  border-radius:12px;
+  color:white;
+  background:radial-gradient(#ffffff24 .85px,transparent 1px) center/20px 20px,var(--blueprint);
+}
+.object-snapshot>div {display:flex;align-items:center;gap:10px;font:13px/1.5 var(--mono)}
+.shell .monitor-setup .object-snapshot h3 {
+  font:550 clamp(21px,2.5cqi,32px)/1.15 var(--ob-sans);
+  letter-spacing:-.04em;color:inherit;margin:24px 0;
+}
+.object-snapshot dl,.object-snapshot dd {margin:0}
+.object-snapshot dl>div {display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff50;padding:12px 0;font-size:14px}
+.object-snapshot dd {font:500 14px var(--mono)}
+.shell .monitor-setup .object-rule-group {padding:18px 0;border-top:1px solid var(--app-rule)}
+.shell .monitor-setup .object-rule-group h3 {margin:0 0 6px;font-size:17px;font-weight:550;letter-spacing:-.025em}
+.shell .monitor-setup .object-rule-group .ob-fields {grid-template-columns:repeat(3,minmax(0,1fr))}
+.shell .ob .monitor-setup .setup-path button[aria-current] {box-shadow:inset 0 1px var(--app-accent)}
+@media(prefers-reduced-motion:no-preference){
+  .monitor-setup .object-layout,.monitor-setup .object-rule-group {animation:settle .28s ease-out backwards}
+  .shell .ob .monitor-setup .setup-path button {transition:color .2s,border-color .2s,box-shadow .2s}
+}
+.shell .monitor-setup label {min-width:0}
+.shell .monitor-setup .ob-card :is(input:not([type=checkbox]),textarea,select) {
+  background-color:var(--app-paper);
+  border-color:var(--app-rule);
+  border-radius:8px;
+  width:100%;
+}
+@supports (appearance:base-select) {
+  .shell .monitor-setup .ob-card select {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+}
+.shell .monitor-setup .ob-card :is(input,textarea,select):focus {border-color:var(--app-accent)}
+.shell .ob .monitor-setup button {
+  max-width:100%;
+  min-height:44px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.shell .ob .monitor-setup button.ob-primary {background:var(--app-accent);color:var(--app-paper);border:0}
+.shell .ob .monitor-setup button.ob-primary:hover:not(:disabled){background:var(--fg)}
+.monitor-setup .setup-actions {gap:12px;justify-content:flex-start}
+.monitor-setup :is(.setup-actions p,.setup-help) {color:var(--app-muted);font-size:14px;line-height:1.55;flex-basis:100%;margin:12px 0}
+.shell .monitor-setup .ob-source {
+  grid-template-columns:minmax(120px,1fr) minmax(0,3fr) 44px;
+  border-top:1px solid var(--app-rule);
+  padding:16px 0 0;
+  align-items:center;
+}
+.monitor-setup .source-index {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:4px 12px;
+  margin-bottom:6px;
+  font:13px/1.5 var(--mono);
+  color:var(--app-muted);
+}
+.monitor-setup .source-index span:first-child {color:var(--app-accent)}
+.monitor-setup .source-address {grid-column:1/-1;font:14px/1.5 var(--mono)}
+.shell .monitor-setup .ob-source label {margin:0;padding:6px 0}
+.monitor-setup .ob-source input[type=checkbox] {accent-color:var(--app-accent)}
+.source-list {scroll-margin-top:16px}
+.source-list:focus-visible {outline:var(--ob-focus);outline-offset:3px}
+.monitor-setup .source-review {
+  margin:20px 0;
+  padding:clamp(14px,2.2cqi,26px);
+  border:1px solid var(--app-rule);
+  border-radius:var(--panel-radius);
+  background:var(--panel);
+}
+.source-review h3 {margin:0;font:560 19px/1.3 var(--ob-sans);letter-spacing:-.03em}
+.source-review .review-row,.source-review .sample-row {
+  border-top:1px solid var(--app-rule);
+  padding:16px 0;
+  font-size:14px;line-height:1.55;
+}
+.source-review .review-row {display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.review-row>div {flex:1 1 270px;min-width:0}
+.review-row>span {flex:0 1 290px;color:var(--app-muted)}
+.source-review .review-row a {display:inline-block;margin-left:12px;color:var(--app-accent)}
+.source-review .review-address {font:13px/1.6 var(--mono);color:var(--app-muted);overflow-wrap:anywhere}
+.source-review .sample-results [role=status] {
+  background:var(--app-active);color:var(--app-accent);padding:14px;
+  border-radius:9px;font-weight:550;font-variant-numeric:tabular-nums;
+}
+.sample-row summary {color:var(--app-accent);cursor:pointer;padding:12px 0}
+.sample-row blockquote {margin:12px 0;padding-left:14px;border-left:2px solid var(--app-accent)}
+.monitor-setup h2 small,.monitor-setup .schedule-fields small {
+  color:var(--app-muted);
+  font:13px/1.5 var(--mono);
+  letter-spacing:0;
+}
+.monitor-setup h2 small {margin-left:8px;white-space:nowrap}
+.monitor-setup .schedule-fields small {display:block;margin-top:4px}
+.shell .monitor-setup .query-editor textarea {font:16px/1.6 var(--mono);min-height:180px}
+.shell .monitor-setup .remove-project button {
+  color:var(--fg);
+  background:none;
+  border:1px solid var(--app-rule);
+}
+.shell .monitor-setup .remove-project button:is(:hover,:focus-visible) {
+  color:var(--app-paper);
+  background:var(--fg);
+}
+.shell .monitor-setup .run-settings {color:var(--app-muted);font-size:14px}
+.monitor-setup .run-history ol {list-style:none;padding:0;margin:0}
+.monitor-setup .run-history li,.ob .check-rows>div {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:6px 18px;
+  padding:14px 0;
+  border-top:1px solid var(--app-rule);
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.monitor-setup .run-history li {position:relative;padding-left:22px}
+.monitor-setup .run-history li::before {
+  content:"";
+  position:absolute;
+  top:0;bottom:0;left:4px;
+  border-left:1px solid var(--app-rule);
+}
+.monitor-setup .run-history li::after {
+  content:"";
+  position:absolute;
+  left:1px;top:21px;
+  width:7px;height:7px;
+  background:var(--app-accent);
+  border-radius:50%;
+}
+.monitor-setup .run-history time,.ob .check-rows b {color:var(--app-accent);font:13px/1.5 var(--mono)}
+.monitor-setup .run-history small {flex-basis:100%;font-size:13px}
+.monitor-setup .run-history li>span,.ob .check-rows b {margin-left:auto}
+.ob .check-rows>div>span:first-child {flex:1 1 270px;min-width:0}
+.ob .check-rows {margin-block:20px}
+.shell .monitor-setup .ob-source>button {margin:0;padding:0;justify-content:center}
+@container (max-width:680px){
+  .object-layout,.shell .monitor-setup .object-rule-group .ob-fields {grid-template-columns:minmax(0,1fr)}
+  .object-layout {gap:12px}
+  .shell .monitor-setup .object-snapshot h3 {margin:12px 0}
+  .object-snapshot dl>div {padding:6px 0}
+  .shell .monitor-setup .setup-subject {grid-template-columns:1fr}
+  .monitor-setup .setup-path {grid-template-columns:1fr;gap:0}
+  .shell .ob .setup-path button {padding:8px 0}
+  .shell .monitor-setup .ob-source {grid-template-columns:minmax(0,1fr) 44px}
+  .shell .monitor-setup .ob-source>select {grid-column:1/-1}
+  .shell .monitor-setup .ob-source>input {grid-column:1;grid-row:3}
+  .monitor-setup .run-history li {align-items:flex-start;flex-direction:column}
+  .monitor-setup .run-history li>span,.monitor-setup .check-rows b {margin-left:0}
+  .monitor-setup .check-rows>div>span:first-child {flex-basis:100%}
+  .shell .ob .monitor-setup :is(.setup-actions,.ob-card)>button {width:100%;margin:4px 0}
+}
