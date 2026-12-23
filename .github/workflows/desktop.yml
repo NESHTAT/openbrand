@@ -1,11 +1,16 @@
 name: OpenBrand — проверка кандидата
 on:
   workflow_dispatch:
+    inputs:
+      local_mac:
+        description: Сборка и проверка macOS выполняются отдельно на Mac
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   macos:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.local_mac
     runs-on: macos-latest
     timeout-minutes: 20
     steps:

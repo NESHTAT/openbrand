@@ -1,6 +1,8 @@
 """Подключение к локальной базе на время работы команды."""
 
+import csv
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -18,6 +20,23 @@ except ModuleNotFoundError as error:
 from sgk.storage.database import get_engine
 
 
+def grant_owner(path, directory=False):
+    """PostgreSQL drops Administrators group privileges on Windows."""
+    system = Path(os.environ["SystemRoot"]) / "System32"
+    output = subprocess.check_output(
+        [system / "whoami.exe", "/user", "/fo", "csv", "/nh"],
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    sid = next(csv.reader(output.decode("ascii", errors="replace").splitlines()))[-1]
+    if not re.fullmatch(r"S-1-(?:\d+-)+\d+", sid):
+        raise RuntimeError("Не удалось определить владельца локальной базы")
+    access = "(OI)(CI)F" if directory else "F"
+    subprocess.run(
+        [system / "icacls.exe", path, "/grant:r", f"*{sid}:{access}", "/q"],
+        stdout=subprocess.DEVNULL, check=True, creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+
+
 @contextmanager
 def desktop_server(data):
     """Avoid pgserver's trust authentication on TCP and shell parsing of user paths."""
@@ -33,6 +52,9 @@ def desktop_server(data):
         if not password.exists():
             with password.open("x", encoding="ascii") as file:
                 file.write(secrets.token_hex(32))
+        if os.name == "nt":
+            grant_owner(data, directory=True)
+            grant_owner(password)
         run("initdb", "-U", "postgres", "--auth=scram-sha-256", "--encoding=UTF8",
             "--locale=C", "--pwfile", password)
         with (data / "postgresql.conf").open("a", encoding="ascii") as config:
