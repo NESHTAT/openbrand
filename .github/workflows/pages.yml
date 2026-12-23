@@ -27,6 +27,7 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
         working-directory: frontend
       - run: python3 scripts/pages.py
+      - run: python3 scripts/check_site_release.py
       - run: python3 scripts/check_secrets.py dist/pages
       - run: |
           python3 -m http.server 18741 --bind 127.0.0.1 --directory dist/pages &

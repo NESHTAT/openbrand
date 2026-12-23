@@ -38,6 +38,9 @@ try {
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.goto(`${root}?section=guide`);
+    await expect(page.getByText("Нет RSS?", { exact: false })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.goto(`${root}?section=reports`);
     await expect(page.locator(".report-totals dd").first()).toBeVisible();
     expect(errors).toEqual([]);
