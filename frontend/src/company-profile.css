@@ -20,6 +20,17 @@
 .project-profile .evidence-item ol{list-style:none;padding:0 0 0 16px;border-left:1px solid var(--line);margin:14px 0 14px 5px}
 .project-profile .evidence-item li{position:relative;padding:4px 0}
 .project-profile .evidence-item li:before{content:"";position:absolute;left:-20px;top:11px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.story-share{height:3px;background:var(--app-rule);margin:12px 0}
+.story-share>div{height:100%;background:var(--app-accent)}
+.spread-map{border-block:1px solid var(--app-rule);padding:16px 0;margin:20px 0;overflow-wrap:anywhere}
+.spread-map h3{margin:0;font:550 19px/1.3 var(--ob-sans)}
+.spread-map li>b,.spread-map li>time{display:block}
+.project-profile .spread-map li:before{background:var(--app-accent)}
+.shell .project-profile .spread-map details{margin:0;padding:0 0 6px;border:0;background:none}
+.shell .project-profile .spread-map summary{display:flex;justify-content:space-between;cursor:pointer;min-height:44px;padding:11px 0;color:var(--app-accent)}
+.shell .project-profile .spread-map details>summary::after{content:"+"}
+.shell .project-profile .spread-map details[open]>summary::after{content:"−"}
+.spread-map details>div{margin-bottom:8px;max-width:70ch}
 @media(max-width:620px){
   .shell .project-profile{padding:14px}
   .shell .project-profile>summary{display:grid;grid-template-columns:1fr auto;gap:6px}

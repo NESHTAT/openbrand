@@ -2,6 +2,22 @@
   container:insights / inline-size;
   overflow-wrap:anywhere;
 }
+.risk-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.shell .insight-desk .risk-title button{width:auto;height:auto;min-height:44px;white-space:normal;overflow-wrap:normal}
+.risk-desk p,.risk-desk li,.risk-desk blockquote{font-size:14px;line-height:1.55;max-width:76ch}
+.risk-desk blockquote{border-inline-start:2px solid var(--app-accent);margin:14px 0;padding-inline-start:14px}
+.risk-desk a,.risk-desk summary{color:var(--app-accent);font-size:14px;cursor:pointer}
+.risk-desk summary,.risk-desk>a{display:block;padding:13px 0}
+.risk-desk summary{display:list-item;border-top:1px solid var(--app-rule)}
+.risk-runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(114px,100%),1fr));gap:8px;margin:18px 0}
+.shell .insight-desk .risk-runs button{
+  display:grid;position:relative;text-align:left;gap:10px;padding:12px;margin:0;
+  color:var(--fg);background:var(--surface);border:1px solid var(--app-rule);border-radius:8px;
+}
+.shell .insight-desk .risk-runs button[aria-pressed=true]{color:var(--app-accent);border-color:currentColor;background:var(--app-active)}
+.risk-runs time{font:12px var(--mono);white-space:normal}
+.risk-runs b{font:550 23px/1.1 var(--ob-sans);font-variant-numeric:tabular-nums}
+.risk-runs span{position:absolute;bottom:0;left:0;height:3px;background:var(--app-accent)}
 .shell .insight-desk>.ob-card:not(.feed-panel) {
   background:none;
   border:0;

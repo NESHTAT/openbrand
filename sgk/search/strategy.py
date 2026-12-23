@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+from .tone import tone
+
 Term = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=180)]
 Terms = Annotated[list[Term], Field(max_length=60)]
 
@@ -201,9 +203,8 @@ def evaluate_rules(p, body):
     queries = [q for q in p.queries if all(norm(word) in text for word in q.split())]
     if p.queries and not queries:
         return {"reason": "queries", "identity": identity, "context": context}
-    negative = hits(["сбой", "авария", "жалоба", "плохо", "отказ", "outage", "failure"])
-    positive = hits(["спасибо", "отлично", "успех", "excellent"])
-    events = hits(["сбой", "авария", "открытие", "запуск", "отзыв", "outage", "launch"])
+    negative, positive, problems = tone(text)
+    events = problems + hits(["открытие", "запуск", "отзыв", "launch"])
     analysis = {
         "identity": identity,
         "context": context,
@@ -215,6 +216,6 @@ def evaluate_rules(p, body):
         "regions": hits(p.regions),
         "competitors": hits(p.competitors),
         "alert": bool((p.notify == "negative" and negative) or (p.notify == "events" and events)),
-        "method": "rules-v1",
+        "method": "rules-v2",
     }
     return {"reason": "matched", "analysis": analysis}

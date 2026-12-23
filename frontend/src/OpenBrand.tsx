@@ -9,6 +9,7 @@ import "./openbrand.css";
 import ProjectFeed from "./ProjectFeed";
 import {SourceCandidates,SourceReview} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
+import RiskDesk from "./RiskDesk";
 import Notifications from "./Notifications";
 import CompanyProfile from "./CompanyProfile";
 import ProjectFolder from "./ProjectFolder";
@@ -826,6 +827,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
           {project && [7, 11].includes(tab) && (
             <InsightMetrics stats={stats} projectId={project.id} analytics={tab===7}/>
           )}
+          {project&&tab===7&&<RiskDesk key={`${project.id}:${project.version}`} project={project.id} version={project.version} api={api}/>}
           {project&&[3,8,9].includes(tab)&&<ProjectFeed path={path} tab={tab} api={api} version={project.version}/>}
           {project && tab === 12 && (
             <div className="ob-card run-console">

@@ -28,7 +28,7 @@ from .session_info import session_info
 
 app = FastAPI(
     title="OpenBrand × НЕШТАТ",
-    version="0.1.0-beta.3",
+    version="0.1.0-beta.4",
     docs_url=None,
     redoc_url=None,
     openapi_url="/api/openapi.json",

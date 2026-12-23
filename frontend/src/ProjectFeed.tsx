@@ -82,7 +82,7 @@ export default function ProjectFeed({path,tab,api,version}:{
         <details>
           <summary>Основание анализа <ChevronDown size={16} aria-hidden="true"/></summary>
           <dl>
-            <dt>Стратегия v{item.version}</dt><dd>{item.method==="rules-v1"?"Локальные правила · v1":item.method==="rules"?"Локальные правила":item.method}</dd>
+            <dt>Стратегия v{item.version}</dt><dd>{/^rules-v[12]$/.test(item.method)?`Локальные правила · ${item.method.slice(6)}`:item.method==="rules"?"Локальные правила":item.method}</dd>
             {item.identity.length>0&&<><dt>Идентификация</dt><dd>{item.identity.join(", ")}</dd></>}
             {item.context.length>0&&<><dt>Контекст</dt><dd>{item.context.join(", ")}</dd></>}
             {item.evidence.length>0&&<><dt>Свидетельства</dt><dd>{item.evidence.join(", ")}</dd></>}

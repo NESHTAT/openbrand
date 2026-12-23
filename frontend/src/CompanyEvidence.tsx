@@ -1,6 +1,11 @@
 import {useId,useLayoutEffect,useRef,useState} from "react";
 
 type RecordRef={fingerprint:string;created:string;link:string|null};
+type Stage={time:string;fingerprints:string[]};
+type Spread={
+  published:Stage[];observed:Stage[];
+  copies:{items:(RecordRef & {published:string|null;source:string})[];truncated:boolean};
+};
 type Edge={
   source:string;target:string;relation:string;mentions:number;hosts:number;
   examples:(RecordRef & {host:string;excerpts:string[]})[];
@@ -13,10 +18,11 @@ type Story={
   anchor:string;terms:string[];excerpt:string;total:number;negative:number;
   timeline:{day:string;total:number;negative:number}[];
   mentions?:(RecordRef & {excerpt:string;feed_host:string|null})[];
+  propagation?:Spread;
 };
 type StoryData={examined:number;truncated:boolean;ungrouped:number;items:Story[]};
 
-function safeUrl(link:string|null){
+export function safeUrl(link:string|null){
   if(!link||!/^https?:\/\//i.test(link))return;
   try{
     const url=new URL(link);
@@ -139,11 +145,63 @@ export function Connections({data}:{data:ConnectionData}){
   </div>;
 }
 
+function SpreadMap({spread,mentions}:{spread:Spread;mentions:NonNullable<Story["mentions"]>}){
+  const [collected,setCollected]=useState(false);
+  const [cap,setCap]=useState(6);
+  const byKey=new Map(mentions.map(m=>[m.fingerprint,m]));
+  const dates=new Map(spread.published.flatMap(s=>s.fingerprints.map(key=>[key,s.time] as const)));
+  const entries=spread.observed.flatMap(s=>s.fingerprints.map(key=>({
+    key,created:s.time,published:dates.get(key),link:byKey.get(key)?.link??null,
+    fallback:byKey.get(key)?.feed_host,copy:false
+  })));
+  for(const copy of spread.copies.items)entries.push({
+    key:copy.fingerprint,created:copy.created,published:copy.published??undefined,
+    link:copy.link,fallback:safeUrl(copy.source)?.hostname,copy:true
+  });
+  if(!entries.length)return <p className="evidence-note">Для карты нужны сетевые публикации.</p>;
+  const dated=entries.filter(e=>e.published).length;
+  const observed=collected||!dated;
+  const steps=new Map<number,typeof entries>();
+  for(const entry of entries){
+    const time=observed?entry.created:entry.published;
+    if(!time)continue;
+    const stamp=Date.parse(time);
+    if(!Number.isFinite(stamp))continue;
+    if(!steps.has(stamp))steps.set(stamp,[]);
+    steps.get(stamp)!.push(entry);
+  }
+  const times=[...steps.keys()].sort((a,b)=>a-b);
+  return <section className="spread-map">
+    <h3>Карта распространения</h3>
+    <div className="profile-tools" role="group" aria-label="Время на карте">
+      <button type="button" disabled={!dated} aria-pressed={!observed} onClick={()=>{setCollected(false);setCap(6)}}>По публикации</button>
+      <button type="button" aria-pressed={observed} onClick={()=>{setCollected(true);setCap(6)}}>По сбору</button>
+    </div>
+    <p className="evidence-note">С датой публикации: {dated} из {entries.length}. Учитываются сетевые записи и точные копии.
+      {spread.copies.truncated&&" Показана часть копий."} Порядок не доказывает авторство или заимствование.</p>
+    <ol aria-label={observed?"Порядок обнаружения":"Порядок публикаций"}>
+      {times.slice(0,cap).map((time,i)=><li key={time}>
+        {i===0&&<b>{observed?"Первое обнаружение":"Самая ранняя дата в выборке"}</b>}
+        <time dateTime={new Date(time).toISOString()}>{new Date(time).toLocaleString("ru-RU",{timeZone:"UTC"})} UTC</time>
+        {steps.get(time)!.map((entry,index)=>{
+          const url=safeUrl(entry.link);
+          return <details key={`${entry.key}-${index}`}>
+            <summary>{url?.hostname||entry.fallback||"Без адреса"}{entry.copy?" · точная копия":""}</summary>
+            <div>{byKey.get(entry.key)?.excerpt}</div>
+            {url&&<a href={url.href} target="_blank" rel="noopener noreferrer">Открыть публикацию</a>}
+          </details>;
+        })}
+      </li>)}
+    </ol>
+    {times.length>cap&&<button type="button" onClick={()=>setCap(cap+6)}>Ещё на карте</button>}
+  </section>;
+}
+
 export function Stories({data,select,cap,more}:{
   data:StoryData;select:(anchor:string)=>void;cap:number;more:(value:number)=>void;
 }){
   return <div className="evidence-list">
-    <p className="evidence-note">Сюжеты сгруппированы по сходству текстов. Даты показывают время сбора, а не публикации.
+    <p className="evidence-note">Сюжеты сгруппированы по сходству текстов. Дни в сводке указаны по времени сбора.
       {" "}Проверено записей: {data.examined}. Вне сюжетов: {data.ungrouped}.
       {data.truncated&&" Учтены только последние записи."}
     </p>
@@ -152,12 +210,14 @@ export function Stories({data,select,cap,more}:{
       <strong>{item.terms.join(", ")||"Сюжет"}</strong>
       <p>{item.excerpt}</p>
       <p>Упоминаний: {item.total} · Негативных: {item.negative}</p>
+      <div className="story-share" aria-hidden="true"><div style={{width:`${100*item.negative/Math.max(1,item.total)}%`}}/></div>
       <ol aria-label="Хронология сбора">
         {item.timeline.map(point=><li key={point.day}>
           <time dateTime={point.day}>{point.day} UTC</time> — всего: {point.total}, негативных: {point.negative}
         </li>)}
       </ol>
       {!item.mentions&&<button onClick={()=>select(item.anchor)}>Показать упоминания</button>}
+      {item.propagation&&item.mentions&&<SpreadMap spread={item.propagation} mentions={item.mentions}/>}
       {item.mentions?.map(mention=><p key={mention.fingerprint}>
         {source(mention,mention.feed_host)}<br/>{mention.excerpt}
       </p>)}

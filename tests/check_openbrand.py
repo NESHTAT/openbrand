@@ -4791,6 +4791,22 @@ class Platform(unittest.TestCase):
         self.assertEqual(summary["metrics"], {"network": {}, "imports": {"negative": 1}})
         self.assertEqual(self.post(path, action="ask", version=2, data="Какие риски?")["intent"], "risks")
 
+    def test_russian_tone_context(self):
+        from sgk.search.strategy import evaluate_rules
+
+        p = MonitoringProject(subject="Вектор", notify="negative")
+        for phrase in ("работает без сбоев", "жалоб не поступало", "не было аварий", "ошибок нет",
+                       "работает без задержек", "это не успех", "отказоустойчивый сервис"):
+            result = evaluate_rules(p, "Вектор: " + phrase)["analysis"]
+            self.assertEqual((result["sentiment"], result["alert"], result["events"]), ("neutral", False, []), phrase)
+        for phrase in ("жалобы на задержку", "после аварии", "сервис не работает", "из-за сбоев"):
+            result = evaluate_rules(p, "Вектор: " + phrase)["analysis"]
+            self.assertTrue(result["alert"], phrase)
+            self.assertIn(result["evidence"][0], phrase)
+        self.assertEqual(evaluate_rules(p, "Вектор: благодарим за помощь")["analysis"]["sentiment"], "positive")
+        mixed = evaluate_rules(p, "Вектор: сбоев нет, но есть жалобы")["analysis"]
+        self.assertEqual(mixed["evidence"], ["жалобы"])
+
     def test_untrusted_publication(self):
         source = {"kind": "api", "url": "https://safe.example/feed", "approved": True}
         config = {"subject": "Сеть", "categories": ["Кассы"], "provider": "corporate", "sources": [source]}
@@ -4814,7 +4830,7 @@ class Platform(unittest.TestCase):
             model.return_value = '{"sentiment":"negative","categories":["Тарифы"],"evidence":"выдумано"}'
             failed = self.post(path, action="test", version=2)["result"]
             self.assertEqual(failed["ai_errors"], 1)
-            self.assertEqual(failed["sample"][0]["method"], "rules-v1")
+            self.assertEqual(failed["sample"][0]["method"], "rules-v2")
             model.return_value = (
                 '{"sentiment":"negative","categories":["Кассы"],"evidence":"не работает касса"}'
             )
