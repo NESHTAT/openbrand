@@ -23,6 +23,7 @@ from .early_warning import assess_stories
 from .incident_rules import apply_rule
 from .incidents import refresh_notices
 from .signals import Breakdown, assess
+from .source_batch import ordered_reads
 from .source_search import reason
 
 CURRENT = """select p.*,s.config from ob_projects p join ob_strategies s
@@ -99,7 +100,12 @@ def collect(db, project, trial=False, imported=None):
     processed = 0
     rejected = Counter()
     budget_limited = False
-    for slot, source in sources:
+    deferred = {slot for slot, retry in retries.items() if retry["retry_at"] > now}
+
+    def read(slot, source):
+        return records(source, p, imported, positions.get(str(slot), 0), allow_empty_search=scheduled)
+
+    for slot, source, job in ordered_reads(sources, read, started + 35, deferred=deferred):
         check = {
             "slot": slot,
             "url": source.url,
@@ -110,7 +116,7 @@ def collect(db, project, trial=False, imported=None):
         }
         checks.append(check)
         previous = retries.get(slot)
-        if previous and previous["retry_at"] > now:
+        if slot in deferred:
             waiting.append(previous["retry_at"])
             check.update(
                 status="backoff", failures=previous["failures"], retry_at=previous["retry_at"].isoformat()
@@ -118,7 +124,7 @@ def collect(db, project, trial=False, imported=None):
             if previous["restricted"]:
                 check["access"] = "restricted"
             continue
-        if monotonic() - started > 35:
+        if job is None or monotonic() - started > 35:
             timed_out = True
             continue
         offset = positions.get(str(slot), 0)
@@ -126,7 +132,7 @@ def collect(db, project, trial=False, imported=None):
         if search:
             check["query_index"] = offset
         try:
-            data = records(source, p, imported, offset, allow_empty_search=scheduled)
+            data = job.result()
         except (
             ValueError,
             OSError,

@@ -16,6 +16,7 @@ from sgk.collectors.openbrand import records, suggestions
 from sgk.search.strategy import Source, evaluate_record, fingerprint
 
 from .discovery import candidates
+from .source_batch import ordered_reads
 
 _ERRORS = (ValueError, OSError, HTTPException, LxmlError, UpstreamError, RecursionError, OverflowError)
 
@@ -191,14 +192,16 @@ def evaluate_sources(p):
     matches = {}
     remaining = p.budget
     # Reserve a share for later sources even when the first feed is very large.
-    for i, slot in enumerate(eligible.values()):
+    sources = [(slot, p.sources[slot]) for slot in eligible.values()]
+    reads = ordered_reads(sources, lambda _, source: records(source, p, []), deadline, budget=lambda: remaining)
+    for i, (slot, _, job) in enumerate(reads):
         result = results[slot]
         quota = min(30, ceil(remaining / (len(eligible) - i)))
-        if not quota or monotonic() >= deadline:
+        if job is None or not quota or monotonic() >= deadline:
             result.update(status="skipped", reason="limit")
             continue
         try:
-            data = records(p.sources[slot], p, [])
+            data = job.result()
         except _ERRORS as exc:
             result.update(status="error", reason=reason(exc))
             continue
