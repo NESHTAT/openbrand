@@ -3,6 +3,7 @@
 from statistics import median
 
 from sgk.storage.database import rows
+from .reprints import Reprints
 
 
 class Breakdown:
@@ -12,8 +13,11 @@ class Breakdown:
         self.counts = {name: {} for name in ("sources", "categories", "events", "regions")}
         self.examples = {}
         self.samples = []
+        self.reprints = Reprints()
+        self.groups = set()
 
     def add(self, item, key):
+        self.groups.add(self.reprints.group(key, item["body"]))
         negative = item["sentiment"] == "negative"
         example = {
             "fingerprint": key,
@@ -79,7 +83,8 @@ def assess(db, pid, version, now, interval, result, complete, breakdown):
         db,
         """select id,created,result->'signal'->>'status' as status,
                   (result->>'relevant')::int as total,(result->>'negative')::int as negative,
-                  result->'breakdown' as breakdown
+                  result->'breakdown' as breakdown,
+                  (result->'signal'->>'distinct_texts')::int as distinct_texts
              from ob_runs where project=:pid and version=:v and not trial and result ? 'signal'
              order by id desc limit 7""",
         pid=pid,
@@ -90,6 +95,8 @@ def assess(db, pid, version, now, interval, result, complete, breakdown):
         "status": "warming_up",
         "kinds": [],
         "total": total,
+        "distinct_texts": len(breakdown.groups),
+        "likely_reprints": total - len(breakdown.groups),
         "negative": negative,
         "negative_share": negative / total if total else None,
     }
@@ -113,18 +120,23 @@ def assess(db, pid, version, now, interval, result, complete, breakdown):
     if len(baseline) < 3:
         return signal
     typical = median(r["total"] for r in baseline)
+    typical_texts = median(r["distinct_texts"] if r["distinct_texts"] is not None else r["total"] for r in baseline)
     previous_total = sum(r["total"] for r in baseline)
     previous_negative = sum(r["negative"] for r in baseline)
     previous_share = previous_negative / previous_total if previous_total else None
     signal.update(
         status="evaluated",
         median_total=typical,
+        median_distinct_texts=typical_texts,
         baseline_total=previous_total,
         baseline_negative=previous_negative,
         baseline_negative_share=previous_share,
     )
     if total >= 10 and total >= 3 * typical:
-        signal["kinds"].append("volume_spike")
+        if len(breakdown.groups) >= max(10, 3 * typical_texts):
+            signal["kinds"].append("volume_spike")
+        else:
+            signal["reprint_driven"] = True
     if (
         previous_total >= 10
         and total >= 10

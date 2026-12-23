@@ -16,6 +16,7 @@ from sgk.collectors.openbrand import records, suggestions
 from sgk.search.strategy import Source, evaluate_record, fingerprint
 
 from .discovery import candidates
+from .reprints import Reprints
 from .source_batch import ordered_reads
 
 _ERRORS = (ValueError, OSError, HTTPException, LxmlError, UpstreamError, RecursionError, OverflowError)
@@ -151,11 +152,12 @@ def search_sources(p, *, facts=(), read_page=None, preview=False):
                         if method.startswith("RSS")
                         else "http"
                     )
+                    section = method.startswith("Раздел")
                     try:
                         candidate = Source(
                             url=url,
                             kind=kind,
-                            channel=site.channel if kind != "http" else "social",
+                            channel=site.channel if kind != "http" or section else "social",
                             topic=site.topic,
                             geography=site.geography,
                             restrictions=method,
@@ -163,7 +165,8 @@ def search_sources(p, *, facts=(), read_page=None, preview=False):
                     except ValueError:
                         continue
                     seen.add(url)
-                    add(candidate, "feed_link" if kind != "http" else "social_link", site.url)
+                    evidence_kind = "feed_link" if kind != "http" else "social_link"
+                    add(candidate, "news_section" if section else evidence_kind, site.url)
                 check.update(status="ok", count=len(seen))
             except _ERRORS as exc:
                 check.update(status="error", reason=reason(exc))
@@ -190,6 +193,7 @@ def evaluate_sources(p):
             eligible[source.url] = slot
 
     matches = {}
+    reprints = Reprints()
     remaining = p.budget
     # Reserve a share for later sources even when the first feed is very large.
     sources = [(slot, p.sources[slot]) for slot in eligible.values()]
@@ -219,7 +223,10 @@ def evaluate_sources(p):
             if decision["reason"] != "matched":
                 rejected[decision["reason"]] += 1
                 continue
-            hits.add(key)
+            group = reprints.group(key, item["body"])
+            if group in hits:
+                continue
+            hits.add(group)
             if len(examples) < 2:
                 analysis = decision["analysis"]
                 examples.append(
@@ -235,14 +242,16 @@ def evaluate_sources(p):
             continue
         remaining -= len(seen)
         matches[slot] = hits
+        matched = len(seen) - sum(rejected.values())
         result.update(
             status="evaluated",
             received=len(data),
             evaluated=len(seen),
             duplicates=duplicates,
             partial=len(seen) + duplicates < len(data),
-            matched=len(hits),
-            match_rate=len(hits) / len(seen),
+            matched=matched,
+            groups=len(hits),
+            match_rate=matched / len(seen),
             rejected=dict(rejected),
             examples=examples,
         )
@@ -251,9 +260,10 @@ def evaluate_sources(p):
     covered = set()
     ranking = []
     while matches:
-        slot = max(matches, key=lambda s: (len(matches[s] - covered), results[s]["match_rate"]))
+        slot = max(matches, key=lambda s: (len(matches[s] - covered), len(matches[s]) / results[s]["evaluated"]))
         hits = matches.pop(slot)
         results[slot]["additional"] = len(hits - covered)
+        results[slot]["useful_rate"] = len(hits - covered) / results[slot]["evaluated"]
         results[slot]["overlap"] = len(hits & covered)
         covered.update(hits)
         ranking.append(slot)
