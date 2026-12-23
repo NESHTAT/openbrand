@@ -1,6 +1,7 @@
 """Scan publication inputs without printing matching text or credentials."""
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -44,13 +45,21 @@ def scan(root, history=False):
         if history:
             args.append("--log-opts=--all")
         else:
-            home = str(Path.home()).encode()
+            prefixes = [str(Path.home())]
+            # Upstream wheels embed the generic GitHub runner's home in debug
+            # symbols. On hosted runners check the actual private build paths.
+            if os.getenv("GITHUB_ACTIONS") == "true" and prefixes[0] in ("/Users/runner", "/home/runner"):
+                prefixes = [os.environ["GITHUB_WORKSPACE"], os.environ["RUNNER_TEMP"],
+                            str(Path.home() / ".local"), str(Path.home() / ".config")]
+            private = [s.encode() for s in prefixes if len(s) > 5]
             for path in root.rglob("*"):
                 check_path(path.relative_to(root))
                 if path.is_symlink() and not path.resolve().is_relative_to(root):
                     sys.exit("Ссылка за пределы поставки")
-                if path.is_file() and len(home) > 5 and home in path.read_bytes():
-                    sys.exit(f"Локальный путь в файле: {path.relative_to(root)}")
+                if path.is_file():
+                    content = path.read_bytes()
+                    if any(prefix in content for prefix in private):
+                        sys.exit(f"Локальный путь в файле: {path.relative_to(root)}")
         result = subprocess.run([*args, root], capture_output=True, check=False)
         if result.returncode not in (0, 42) or not report.exists():
             sys.exit("Ошибка Gitleaks")
