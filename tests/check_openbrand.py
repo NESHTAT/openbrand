@@ -4261,6 +4261,62 @@ class Platform(unittest.TestCase):
             self.assertTrue(self.client.get("/api/v1/auth/me").json()["openbrandOnly"])
             self.assertEqual(self.client.get(BASE).status_code, 200)
 
+    def test_parallel_sources(self):
+        from threading import Barrier, Lock
+
+        from apps.api.openbrand_runs import tick
+
+        urls = ["https://a.example/one", "https://a.example/two", "https://b.example/three"]
+        cfg = {"subject": "Сады", "sources": [
+            {"kind": "api", "url": url, "approved": True} for url in urls
+        ]}
+        pid = self.post(BASE, **cfg)["id"]
+        path = f"{BASE}/{pid}"
+        lock, rendezvous = Lock(), Barrier(2, timeout=5)
+        busy = set()
+        calls = []
+
+        def fetch(url, *args):
+            host = url.split("/")[2]
+            with lock:
+                self.assertNotIn(host, busy)
+                busy.add(host)
+                calls.append(url)
+            try:
+                if url != urls[1]:
+                    rendezvous.wait()
+                return json.dumps([{"body": "Сады открытие" if url != urls[1] else "Сады выставка"}])
+            finally:
+                with lock:
+                    busy.remove(host)
+
+        with (
+            patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
+            patch("sgk.collectors.openbrand.fetch_feed", side_effect=fetch),
+        ):
+            review = self.post("/api/v1/openbrand/sources/evaluate", **cfg)
+            self.assertEqual(review["ranking"], [0, 1, 2])
+            self.assertEqual(review["unique_matches"], 2)
+            trial = self.post(path, action="test", version=1)
+            self.assertEqual([s["accepted"] for s in trial["result"]["sources"]], [1, 1, 0])
+            self.post(path, action="start", trial=trial["id"], version=1)
+            with self.engine.begin() as db:
+                sql(db, "update ob_projects set due=now() where id=:pid", pid=pid)
+            tick(self.engine)
+            detail = self.client.get(path).json()
+            self.assertEqual(detail["totals"]["mentions"], 2)
+            self.assertEqual([s["url"] for s in detail["runs"][0]["result"]["sources"]], urls)
+            self.assertCountEqual(calls, urls * 3)
+            self.post(path, action="pause", version=1)
+            self.post(path, action="delete", version=1)
+
+        with (
+            patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
+            patch("sgk.collectors.openbrand.fetch_feed", return_value='[{"body":"Сады"}]') as fetch_one,
+        ):
+            self.post("/api/v1/openbrand/sources/evaluate", **cfg, budget=1)
+            fetch_one.assert_called_once()
+
     def test_source_coverage(self):
         endpoint = "/api/v1/openbrand/sources/evaluate"
         sources = [
