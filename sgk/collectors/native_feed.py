@@ -15,7 +15,7 @@ def decode(kind, payload):
     if not executable:
         return None
     if not Path(executable).is_absolute() or len(payload) > 500_000:
-        raise ValueError("Проверьте путь OB_FEED_PARSER и размер ленты")
+        raise ValueError("Проверьте путь OB_FEED_PARSER и размер документа")
     try:
         result = subprocess.run(
             [executable, kind], input=payload, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -23,7 +23,7 @@ def decode(kind, payload):
         )
         feed = json.loads(result.stdout)
     except (OSError, subprocess.SubprocessError, ValueError) as exc:
-        raise UpstreamError("Не удалось разобрать ленту парсером Rust") from exc
+        raise UpstreamError("Не удалось разобрать документ парсером Rust") from exc
     if not isinstance(feed, dict) or not isinstance(feed.get("items"), list):
         raise UpstreamError("Некорректный ответ парсера Rust")
     return feed

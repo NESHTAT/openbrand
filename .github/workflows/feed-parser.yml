@@ -32,5 +32,7 @@ jobs:
             OB_FEED_PARSER="$parser" uv run --locked --managed-python --python 3.12.16 python -m unittest \
               tests.check_openbrand.Platform.test_ssrf_and_rss \
               tests.check_openbrand.Platform.test_inline_feed_content \
+              tests.check_openbrand.Platform.test_html_articles \
+              tests.check_openbrand.Platform.test_html_main_fallback \
               tests.check_openbrand.Platform.test_search_rss_and_json_feed
           done

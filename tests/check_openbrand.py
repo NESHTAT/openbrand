@@ -4355,6 +4355,50 @@ class Platform(unittest.TestCase):
             )
             self.assertFalse(any(x["approved"] for x in found[1:]))
 
+    def test_html_articles(self):
+        source = Source(kind="http", approved=True, url="https://news.example/press/")
+        project = MonitoringProject(subject="Вектор")
+        page = """<!doctype html><main><!-- archive -->
+          <nav><article>Меню</article></nav><h1>Лента</h1>
+          <article><h2><a href="opening#title">Век<b>тор</b> 42</a></h2>
+          <p>Открыт склад</p><article>Комментарий</article><aside>Шум</aside></article>
+          <article hidden>Реклама</article><article aria-hidden="TRUE">Реклама</article>
+          <article><h3><a href="//other.example/news">Север</a></h3>
+          <p>Но<span hidden>шум</span>вости &amp; события</p></article>
+          <article><a rel="bookmark" href="/post">Контур</a><script>скрыто</script></article>
+          </main>""".encode()
+        allow = b"User-agent: *\nAllow: /"
+        with (
+            patch.dict(os.environ, RSS_HOSTS="news.example"),
+            patch("sgk.collectors.network.fetch_public", side_effect=[allow, page]) as fetch,
+        ):
+            result = records(source, project, [])
+            self.assertEqual([call.args[0].path for call in fetch.call_args_list], ["/robots.txt", "/press/"])
+        self.assertEqual([(r["body"], r["link"]) for r in result], [
+            ("Вектор 42 Открыт склад", "https://news.example/press/opening"),
+            ("Север Новости & события", source.url),
+            ("Контур", "https://news.example/post"),
+        ])
+        with (
+            patch.dict(os.environ, RSS_HOSTS="news.example"),
+            patch("sgk.collectors.network.fetch_public", return_value=b"User-agent: *\nDisallow: /") as fetch,
+            self.assertRaisesRegex(ValueError, "robots policy"),
+        ):
+            records(source, project, [])
+        fetch.assert_called_once()
+
+    def test_html_main_fallback(self):
+        from sgk.collectors.articles import articles
+
+        url = "https://news.example/"
+        page = b'<main><h1>News</h1><p>First<br>line</p><footer>Noise</footer></main>'
+        self.assertEqual(articles(page, url), [{"body": "News First line", "original_url": url}])
+        for href in ["javascript:void(0)", "https://user@news.example/path", "/a?q=b", "https://[bad"]:
+            markup = f'<article><h2><a href="{href}">News</a></h2></article>'.encode()
+            self.assertEqual(articles(markup, url)[0]["original_url"], url)
+        with self.assertRaisesRegex(ValueError, "No article"):
+            articles(b"<div>menu</div><article><form>hidden</form></article>", url)
+
     def test_discovery_robots(self):
         source = {"kind": "http", "approved": True, "url": "https://blocked.example/news"}
         with (

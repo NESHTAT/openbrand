@@ -1,9 +1,7 @@
 """HTTPS RSS only. Pin validated address; authenticate original hostname with TLS."""
 
-import hashlib
 import http.client
 import ipaddress
-import json
 import os
 import socket
 import ssl
@@ -11,8 +9,6 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
-
-from lxml import html
 
 INTERVAL = 360  # minutes
 
@@ -98,21 +94,3 @@ def fetch_html(url, limit):
     if not robots.can_fetch("OpenBrand", url) or (robots.crawl_delay("OpenBrand") or 0) > 0:
         raise ValueError("robots policy")
     return fetch_feed(url, limit, "text/html")
-
-
-def fetch_article(url, limit):
-    doc = html.fromstring(fetch_html(url, limit), parser=html.HTMLParser(no_network=True))
-    for node in doc.xpath("//script|//style|//nav|//aside|//footer|//form"):
-        node.drop_tree()
-    main = doc.xpath("//article|//main")
-    if not main:
-        raise ValueError("No article")
-    return json.dumps(
-        [
-            {
-                "external_id": hashlib.sha256(url.encode()).hexdigest(),
-                "original_url": url,
-                "body": " ".join(main[0].text_content().split())[:12000],
-            }
-        ]
-    ).encode()
