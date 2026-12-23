@@ -331,6 +331,21 @@ try {
   await expect(page.locator(".analyst-desk [role=status]")).toContainText("Импорт — 1");
   await click("Аналитика");
   await expect(page.locator(".daily-bars a")).toHaveCount(1);
+  const risks=page.locator(".risk-desk");
+  await expect(risks).toContainText("Мониторинг на паузе");
+  await page.route("**/api/v1/openbrand/projects/*/risks",route=>route.fulfill({json:{
+    version:1,status:"partial",priority:"watch",reasons:["negative_shift"],actions:[],
+    timeline:[{id:21,created:"2026-03-01T10:00:00Z",total:8,negative:2,status:"warming_up"},
+      {id:22,created:"2026-03-02T10:00:00Z",total:10,negative:7,status:"evaluated"}],
+    signal_examples:[{fingerprint:"a",excerpt:"Жалобы на задержку",link:"javascript:void(0)"}]
+  }}),{times:1});
+  await risks.getByRole("button",{name:"Обновить оценку"}).press("Enter");
+  await expect(risks).toContainText("Негативных: 7 из 10");
+  await risks.locator(".risk-runs button").first().press("Enter");
+  await expect(risks).toContainText("Негативных: 2 из 8");
+  await risks.locator("summary").press("Enter");
+  await expect(risks.getByText("Жалобы на задержку")).toBeVisible();
+  await expect(risks.locator("blockquote a")).toHaveCount(0);
   await page.locator(".daily-bars a").first().press("Enter");
   await expect(page.locator(".feed-panel .ob-item")).toHaveCount(1);
   await expect(page).toHaveURL(/[?&]day=\d{4}-\d\d-\d\d/);
@@ -435,6 +450,29 @@ try {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   await profile.getByRole("button",{name:/Все сюжеты/}).click();
   await expect(profile.getByRole("button",{name:"Показать упоминания"})).toBeVisible();
+  await page.route("**/api/v1/openbrand/projects/*/stories?anchor=*",async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    const item=json.items[0];
+    const fingerprints=item.mentions.map(m=>m.fingerprint);
+    const created="2026-03-03T10:00:00Z",published="2026-03-01T10:00:00Z";
+    item.mentions.forEach((m,i)=>{m.link=`https://story${i}.example/news`});
+    item.propagation={observed:[{time:created,fingerprints}],published:[{time:published,fingerprints}],
+      copies:{items:[{created,published:"2026-02-28T10:00:00Z",fingerprint:fingerprints[0],
+        link:"https://early.example/news",source:"https://early.example/rss"}],truncated:false}};
+    await route.fulfill({json});
+  },{times:1});
+  await profile.getByRole("button",{name:"Показать упоминания"}).press("Enter");
+  await profile.getByRole("button",{name:"Обновить раздел"}).click();
+  const spread=profile.locator(".spread-map");
+  await expect(spread.locator("li")).toHaveCount(2);
+  await expect(spread.locator("li").first()).toContainText("early.example");
+  await expect(spread.locator("li").last().locator("details")).toHaveCount(2);
+  await spread.getByRole("button",{name:"По сбору"}).press("Enter");
+  await expect(spread.locator("li")).toHaveCount(1);
+  await spread.locator("summary").first().press("Enter");
+  await expect(spread.getByText("Открыть публикацию").first()).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
   await profile.getByRole("button",{name:"Связи",exact:true}).click();
   await expect(profile).toContainText("недостаточно данных");
   await expect(profile.locator(".connection-tree")).toHaveCount(0);

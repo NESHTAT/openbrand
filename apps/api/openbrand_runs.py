@@ -53,7 +53,7 @@ def annotate(p, item):
         sentiment=verdict.sentiment,
         categories=verdict.categories,
         evidence=[verdict.evidence],
-        method="rules-v1 + " + os.environ["CORPORATE_AI_MODEL"],
+        method=item["method"] + " + " + os.environ["CORPORATE_AI_MODEL"],
     )
     if p.notify == "negative":
         item["alert"] = verdict.sentiment == "negative"
