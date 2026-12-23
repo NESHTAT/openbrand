@@ -4,13 +4,13 @@ import json
 import os
 import re
 from datetime import UTC, datetime
-from io import BytesIO
 from urllib.parse import quote, urlencode, urlsplit
 
 from lxml import etree, html
 
 from sgk.collectors.community import discourse, reviews, vk_wall
 from sgk.collectors.custom import rss_records
+from sgk.collectors.native_feed import decode
 from sgk.collectors.network import fetch_article, fetch_feed, fetch_html, fetch_public, validated
 from sgk.search.strategy import Source, query_text
 
@@ -262,7 +262,9 @@ def _rss_text(entry):
 
 
 def json_feed(payload):
-    feed = json.loads(payload)
+    feed = decode("jsonfeed", payload)
+    if feed is None:
+        feed = json.loads(payload)
     if (
         not isinstance(feed, dict)
         or feed.get("version") not in ("https://jsonfeed.org/version/1", "https://jsonfeed.org/version/1.1")
@@ -341,7 +343,7 @@ def records(source, p, imported, offset=0, *, allow_empty_search=False):
             if re.search(rb"<!\s*(doctype|entity)", payload, re.IGNORECASE):
                 raise ValueError("DTD")
             rows = json.loads(
-                rss_records(BytesIO(payload), host, classify=None, publication_only=True, entry_text=_rss_text)
+                rss_records(payload, host, publication_only=True, entry_text=_rss_text)
             )
         else:
             rows = json.loads(fetch_feed(url, 500000, "application/json"))
