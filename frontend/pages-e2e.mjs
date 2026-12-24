@@ -42,6 +42,7 @@ try {
     await expect(page.getByText("Нет RSS?", { exact: false })).toBeVisible();
     await expect(page.getByText("Доля новых", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как проверить сигнал"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Как сравнить бренды"})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.goto(`${root}?section=reports`);
     await expect(page.locator(".report-totals dd").first()).toBeVisible();
