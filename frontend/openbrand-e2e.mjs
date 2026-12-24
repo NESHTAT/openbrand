@@ -329,6 +329,18 @@ try {
   await click("AI-аналитик");
   await click("Получить сводку");
   await expect(page.locator(".analyst-desk [role=status]")).toContainText("Импорт — 1");
+  await click("Конкуренты");
+  const voice=page.locator(".voice-desk");
+  await expect(voice).toContainText("В выборке нет подходящих сравнений");
+  await page.route("**/api/v1/openbrand/projects/*/discoveries?days=30",route=>route.fulfill({json:{
+    version:1,status:"partial",candidates:[{name:"Маяк",hosts:2,mentions:2,novelty:"unknown",
+      examples:[{host:"news.example",link:"javascript:void(0)",excerpt:"Тестовая мастерская или Маяк"}]}]
+  }}),{times:1});
+  await voice.getByRole("button",{name:"30 дн."}).press("Enter");
+  await voice.locator("summary").filter({hasText:"Маяк"}).press("Enter");
+  await expect(voice).toContainText("Тестовая мастерская или Маяк");
+  await expect(voice.locator("a")).toHaveCount(0);
+  await expect(voice.getByRole("button",{name:"Добавить в черновик"})).toBeEnabled();
   await click("Аналитика");
   await expect(page.locator(".daily-bars a")).toHaveCount(1);
   const risks=page.locator(".risk-desk");

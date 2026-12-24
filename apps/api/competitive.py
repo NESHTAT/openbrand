@@ -194,9 +194,17 @@ def overlap(db, projects, report):
                 },
             }
         )
+    unique = sum(r["total"] for r in counts)
+    # Split each text once across all matching projects, including three-way overlaps.
+    weighted = {}
+    for item in report["items"]:
+        pid = item["id"]
+        weight = sum(r["total"] / len(r["members"]) for r in counts if pid in r["members"])
+        weighted[str(pid)] = weight / unique if unique and item["share"] is not None else None
     return {
         "status": "evaluated",
-        "unique_texts": sum(r["total"] for r in counts),
+        "unique_texts": unique,
+        "weighted_shares": weighted,
         "sample_limit_per_project": CAP,
         "network": network(projects,samples,totals,complete),
         "pairs": pairs,

@@ -2148,6 +2148,7 @@ class Platform(unittest.TestCase):
         self.assertNotIn("overlap", comparison)
         overlap = self.client.get(url + "&overlap=true").json()["overlap"]
         self.assertEqual(overlap["unique_texts"], 3)
+        self.assertEqual(overlap["weighted_shares"], {str(a): 2.5 / 3, str(b): 0.5 / 3})
         [pair] = overlap["pairs"]
         self.assertEqual(pair["shared_texts"], 1)
         self.assertEqual(pair["shared_fraction"], 1 / 3)
@@ -2185,6 +2186,7 @@ class Platform(unittest.TestCase):
         self.post(f"{BASE}/{a}", action="save", version=1, config={"subject": "Другой"})
         revised = self.client.get(url + "&overlap=true").json()
         self.assertEqual(revised["overlap"]["pairs"][0]["shared_texts"], 0)
+        self.assertTrue(all(v is None for v in revised["overlap"]["weighted_shares"].values()))
         self.assertEqual(revised["total"], 1)
         self.assertIsNone(revised["items"][1]["share"])
         self.post(f"{BASE}/{a}", action="delete", version=2)
