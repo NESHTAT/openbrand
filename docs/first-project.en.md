@@ -12,7 +12,7 @@ After [installation and sign-in](guide.en.md#quick-start), select **Новый �
 2. **Стратегия (Strategy).** For this example, use the query `Вектор 42 доставка` (Vector 42 delivery). Connect a news feed you have permission to monitor. To measure overall sentiment, avoid requiring the word «жалоба» (complaint). That would exclude many neutral and positive posts.
 3. **Проверка и запуск (Check and launch).** Check the sources, run a trial, and read a few results. If you see another company with the same name, refine the region or exclusions. Set the interval and select **Запустить мониторинг** (Start monitoring).
 
-Replace the fictional name with your own subject when you create a real project. To explore the interface without connecting sources, open the [demo report](https://openbrand.neshtat.ru/?section=reports) with fictional data.
+Replace the fictional name with your own subject when you create a real project. To explore the interface without connecting sources, open the [demo report](https://openbrand.neshtat.ru/en/?section=reports) with fictional data.
 
 ## 2. Check what changed
 

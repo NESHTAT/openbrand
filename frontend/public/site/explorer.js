@@ -3,7 +3,8 @@ if(document.body.hasAttribute("data-map")){
   const main=$("main");
   main.replaceChildren($("#map-template").content.cloneNode(true));
   main.id="explorer";
-  $("#theme").before($(".product-links"));
+  const language=$("#language");
+  (language||$("#theme")).before($(".product-links"));
   const workspace=$("#workspace"),tree=$("#tree"),viewport=$("#viewport");
   const root=$("#root"),branches=$("#branches"),svg=$("#tree > svg");
   const article=$("#reading"),restore=$("#restore"),menu=$("#sections");
@@ -350,6 +351,12 @@ if(document.body.hasAttribute("data-map")){
     const [title,description,index]=groups[group][1][item];
     if(push)history.pushState({group,item,...studyState()},"");
     select("example");
+    if(language){
+      const url=new URL(studyURL("home"),location.href);
+      url.searchParams.set("group",group);
+      url.searchParams.set("item",item);
+      language.search=url.search;
+    }
     const [time,name,summary,quote]=demoCompany.rows[index];
     element("small",`${demoCompany.name} / Вымышленный пример`,article);
     element("h2",description?title:name,article);
@@ -503,6 +510,11 @@ if(document.body.hasAttribute("data-map")){
     }
     if(id==="downloads")showDownloads();
     else if(!studySteps.includes(id))drawPlate(article,id);
+    if(id==="docs"||id==="guide"){
+      const lang=document.documentElement.lang;
+      const guide=element("a","Руководство на GitHub",article);
+      guide.href=`https://github.com/NESHTAT/openbrand/blob/main/docs/guide.${lang}.md`;
+    }
     if(id==="downloads"||id==="install")addCopyButtons();
     if(id==="code"||id==="about"){
       const link=$(".product-links .github-link").cloneNode(false);
@@ -521,6 +533,7 @@ if(document.body.hasAttribute("data-map")){
   main.querySelectorAll("[data-section]").forEach(button=>button.onclick=()=>open(button.dataset.section));
   const sectionLinks=document.querySelectorAll('a[href^="?section="]');
   function syncLinks(id){
+    if(language&&id!=="example")language.search=new URL(studyURL(id),location.href).search;
     for(const link of sectionLinks){
       link.href=studyURL(link.dataset.destination);
       if(link.dataset.destination===id)link.setAttribute("aria-current","page");
@@ -593,7 +606,10 @@ if(document.body.hasAttribute("data-map")){
     changeCompany(query.get("company"));
     restoreStudy({studyLimit:Number(query.get("limit")),studySource:Number(query.get("source")),
       studyPeriod:Number(query.get("period"))});
-    history.replaceState({section:entry,...studyState()},"",studyURL(entry));
+    const group=Number(query.get("group")),item=Number(query.get("item"));
+    if(entry==="home"&&query.has("group")&&query.has("item")&&Number.isInteger(group)&&Number.isInteger(item)&&groups[group]?.[1][item]){
+      history.replaceState({group,item,...studyState()},"");
+    }else history.replaceState({section:entry,...studyState()},"",studyURL(entry));
   }
   restorePage(history.state,true);
   const name=root.textContent;
