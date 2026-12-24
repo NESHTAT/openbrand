@@ -1,6 +1,6 @@
 # Your first OpenBrand project
 
-[README](../README.en.md) · [Русский](first-project.ru.md) · **English**
+[README](../README.md) · [Русский](first-project.ru.md) · **English**
 
 OpenBrand collects mentions from approved public sources and helps you investigate changes in sentiment. In this example, we’ll look into a rise in delivery complaints about a fictional company, Вектор 42 (Vector 42).
 
