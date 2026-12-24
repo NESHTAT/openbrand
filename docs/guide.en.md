@@ -1,6 +1,6 @@
 # OpenBrand · User guide
 
-[Home](../README.en.md) · [Русский](guide.ru.md) · **English** · [Your first project](first-project.en.md)
+[Home](../README.md) · [Русский](guide.ru.md) · **English** · [Your first project](first-project.en.md)
 
 **OpenBrand is an independent platform for media monitoring and reputation analysis.** Track mentions of companies, products, and topics in public sources, compare brands, and investigate spikes in negative coverage. Follow a signal back to the original posts to check the evidence before sharing a report.
 

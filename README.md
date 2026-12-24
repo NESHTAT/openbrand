@@ -1,24 +1,30 @@
-<p align="center"><strong>Русский</strong> · <a href="README.en.md">English</a></p>
+**English** · [Русский](README.ru.md)
 
 <h1 align="center">OpenBrand × НЕШТАТ</h1>
 
-<p align="center"><strong>Что пишут о вашем бренде и конкурентах?</strong><br>
-OpenBrand собирает публикации из открытых источников, показывает, как меняется тональность, и помогает найти новости, из-за которых выросло число упоминаний.</p>
+<p align="center"><strong>What are people saying about your brand and its competitors?</strong><br>
+OpenBrand collects posts from public sources, tracks shifts in sentiment, and helps you find the stories behind a spike in mentions.</p>
 
-<p align="center"><a href="https://openbrand.neshtat.ru/?section=reports"><strong>Попробовать демо</strong></a> · <a href="https://openbrand.neshtat.ru/?section=downloads"><strong>Скачать приложение</strong></a> · <a href="docs/first-project.ru.md">Первый проект</a></p>
+<p align="center"><a href="https://openbrand.neshtat.ru/en/?section=reports"><strong>Try the demo</strong></a> · <a href="https://openbrand.neshtat.ru/en/?section=downloads"><strong>Download the app</strong></a> · <a href="docs/first-project.en.md">Your first project</a></p>
 
-[![Обзор динамики и лента упоминаний вымышленной компании «Вектор 42». Нажмите, чтобы открыть демо отчёта.](docs/openbrand.png)](https://openbrand.neshtat.ru/?section=reports)
+[![Dashboard and mentions feed for the fictional company Vector 42. Click to open the interactive demo report.](docs/openbrand.png)](https://openbrand.neshtat.ru/en/?section=reports)
 
-### Одна новость или десятки жалоб?
+### One story or dozens of complaints?
 
-Допустим, за утро о доставке написали 30 раз. Вот как разобраться, что произошло:
+Say your delivery service gets 30 mentions in one morning. Here’s how to find out what happened:
 
-1. **[Откройте ленту](frontend/public/site/mentions-1440-dark.png)** и прочитайте сообщения, которые OpenBrand отметил как негативные.
-2. **[Проверьте хронологию](docs/guide.ru.md#как-проверить-сигнал)** — какие сайты опубликовали похожие тексты и когда.
-3. **[Сравните бренды](docs/guide.ru.md#как-сравнить-бренды)** по доле упоминаний и тональности. Поделитесь результатами в PDF, Excel или Word.
+1. **[Open the feed](frontend/public/site/mentions-1440-dark.png)** and read the posts OpenBrand flagged as negative.
+2. **[Check the timeline](docs/guide.en.md#investigate-a-signal)** to see which sites published similar stories and when.
+3. **[Compare brands](docs/guide.en.md#compare-brands)** by share of voice and sentiment. Share your findings in PDF, Excel, or Word.
 
-### Как начать · [beta.6](CHANGELOG.md)
+### Get started · [beta.6](CHANGELOG.md)
 
-Приложение работает на **macOS, Windows и Linux**. Данные хранятся на вашем компьютере. Всё необходимое для запуска уже в установщике.
+OpenBrand runs on **macOS, Windows, and Linux** and stores data on your computer. The installer includes everything you need. The English guide translates the Russian interface labels.
 
-[Установка](docs/guide.ru.md#быстрый-старт) · [Руководство](docs/guide.ru.md) · [Запуск из исходников](docs/guide.ru.md#запуск-из-исходников) · [Что нового](CHANGELOG.md) · [Условия использования](LICENSE)
+[Installation](docs/guide.en.md#quick-start) · [User guide](docs/guide.en.md) · [Run from source](docs/guide.en.md#run-from-source) · [Changelog](CHANGELOG.md) · [Terms of use](LICENSE)
+
+## Key terms
+
+- **Mention** — a post or article that matches the project’s search criteria.
+- **Sentiment** — an estimate of how positively or negatively a source describes a subject. Check the original for context.
+- **Share of voice** — a brand’s share of all mentions counted for the brands in a comparison.
