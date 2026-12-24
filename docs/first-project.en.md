@@ -6,7 +6,7 @@ OpenBrand collects mentions from approved public sources and helps you investiga
 
 ## 1. Define the question
 
-After [installation and sign-in](../README.en.md#quick-start), select **Новый проект** (New project). Follow the three steps:
+After [installation and sign-in](guide.en.md#quick-start), select **Новый проект** (New project). Follow the three steps:
 
 1. **Объект (Subject).** Enter the company name and alternative spellings found in published posts.
 2. **Стратегия (Strategy).** For this example, use the query `Вектор 42 доставка` (Vector 42 delivery). Connect a news feed you have permission to monitor. To measure overall sentiment, avoid requiring the word «жалоба» (complaint). That would exclude many neutral and positive posts.
@@ -22,6 +22,6 @@ Read the negative mentions in context. In **Обзор** (Overview), open **Хр
 
 ## 3. Prepare the report
 
-In **Отчёты** (Reports), choose PDF, Excel, or Word. Include the period, sample size, and links to examples. Mention any gaps in source availability when presenting your findings. To compare another brand, [set up a separate project](../README.en.md#compare-brands).
+In **Отчёты** (Reports), choose PDF, Excel, or Word. Include the period, sample size, and links to examples. Mention any gaps in source availability when presenting your findings. To compare another brand, [set up a separate project](guide.en.md#compare-brands).
 
-Local sentiment rules run on your device. If you connect enterprise AI, text is sent to an external service for processing. See [data storage and backups](../README.en.md#where-your-data-lives).
+Local sentiment rules run on your device. If you connect enterprise AI, text is sent to an external service for processing. See [data storage and backups](guide.en.md#where-your-data-lives).
