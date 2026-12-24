@@ -6,7 +6,7 @@ from itertools import combinations
 
 from fastapi import HTTPException
 
-from sgk.search.strategy import fingerprint, norm
+from openbrand_core.search.strategy import fingerprint, norm
 
 from .comparison import compare
 from .discoveries import MARKERS, host, marked_names, period_posts

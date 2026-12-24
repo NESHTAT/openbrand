@@ -8,12 +8,12 @@ from urllib.parse import quote, urlencode, urlsplit
 
 from lxml import etree, html
 
-from sgk.collectors.articles import articles
-from sgk.collectors.community import discourse, reviews, vk_wall
-from sgk.collectors.custom import rss_records
-from sgk.collectors.native_feed import decode
-from sgk.collectors.network import fetch_feed, fetch_html, fetch_public, validated
-from sgk.search.strategy import Source, query_text
+from openbrand_core.collectors.articles import articles
+from openbrand_core.collectors.community import discourse, reviews, vk_wall
+from openbrand_core.collectors.custom import rss_records
+from openbrand_core.collectors.native_feed import decode
+from openbrand_core.collectors.network import fetch_feed, fetch_html, fetch_public, validated
+from openbrand_core.search.strategy import Source, query_text
 
 WIKI = "https://www.wikidata.org/w/api.php?"
 PROPERTIES = {

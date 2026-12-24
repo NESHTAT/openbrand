@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import HTTPException, Query, Request, Response
 from pydantic import EmailStr, Field
 
-from sgk.search.strategy import Strict
+from openbrand_core.search.strategy import Strict
 
 from . import mail
 from .core import audit, digest, hasher, rows, secret, sql

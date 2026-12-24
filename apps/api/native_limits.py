@@ -6,7 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from sgk.storage.database import sql
+from openbrand_core.storage.database import sql
 
 
 class NativeLimits:

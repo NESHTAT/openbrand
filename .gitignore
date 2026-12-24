@@ -28,5 +28,5 @@ __pycache__/
 /exports/
 docs/acceptance/
 /rust/collector/target/
-/sgk/collectors/_sgk_parser*.so
-/sgk/collectors/_sgk_parser*.pyd
+/openbrand_core/collectors/_ob_parser*.so
+/openbrand_core/collectors/_ob_parser*.pyd

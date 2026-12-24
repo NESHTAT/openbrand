@@ -17,8 +17,8 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from sgk.storage.database import sql
-from sgk.storage.local import local_db
+from openbrand_core.storage.database import sql
+from openbrand_core.storage.local import local_db
 
 ROOT = Path(__file__).resolve().parent
 LOCAL = Path(os.environ.get("OPENBRAND_DATA_DIR", ROOT / ".local"))
@@ -205,7 +205,7 @@ if __name__ == "__main__":
                      "OB_DIRECTORY_URL", "OB_SEARCH_RSS_URL", "OB_OPERATOR_HOSTS"):
             if key in config:
                 os.environ[key] = str(config[key])
-    os.environ.update(OB_NATIVE="1", OB_ONLY="1", SGK_DEMO="0", COOKIE_SECURE="0",
+    os.environ.update(OB_NATIVE="1", OB_ONLY="1", OB_DEMO="0", COOKIE_SECURE="0",
                       REDIS_URL="redis://127.0.0.1:1")
     with socket.socket() as listener:
         option = socket.SO_EXCLUSIVEADDRUSE if os.name == "nt" else socket.SO_REUSEADDR

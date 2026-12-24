@@ -8,8 +8,8 @@ from fastapi import HTTPException
 from pydantic import StrictBool
 from sqlalchemy.exc import SQLAlchemyError
 
-from sgk.search.strategy import Strict
-from sgk.storage.database import rows, sql
+from openbrand_core.search.strategy import Strict
+from openbrand_core.storage.database import rows, sql
 
 from . import mail, security_mail
 from .core import audit

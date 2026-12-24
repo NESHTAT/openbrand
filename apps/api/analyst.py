@@ -7,8 +7,8 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import Field
 
-from sgk.search.strategy import Strict, norm
-from sgk.storage.database import rows, sql
+from openbrand_core.search.strategy import Strict, norm
+from openbrand_core.storage.database import rows, sql
 
 from .connection_map import connections
 from .discoveries import discoveries

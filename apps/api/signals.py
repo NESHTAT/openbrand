@@ -2,7 +2,7 @@
 
 from statistics import median
 
-from sgk.storage.database import rows
+from openbrand_core.storage.database import rows
 from .reprints import Reprints
 
 

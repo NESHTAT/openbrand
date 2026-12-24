@@ -6,7 +6,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import Field
 
-from sgk.search.strategy import Strict
+from openbrand_core.search.strategy import Strict
 
 from .core import audit, rows, sql
 from .incidents import NewIncident, Uid, available, check_assignee, insert_incident

@@ -13,10 +13,10 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from sgk.collectors.openbrand import records
-from sgk.search.strategy import MonitoringProject, Source
-from sgk.storage.database import sql
-from sgk.storage.local import local_db
+from openbrand_core.collectors.openbrand import records
+from openbrand_core.search.strategy import MonitoringProject, Source
+from openbrand_core.storage.database import sql
+from openbrand_core.storage.local import local_db
 
 BASE = "/api/v1/openbrand/projects"
 CASES = [
@@ -911,7 +911,7 @@ class Platform(unittest.TestCase):
                 RSS_HOSTS="synthetic.example",
             ),
             patch(
-                "sgk.collectors.openbrand.fetch_feed", return_value=json.dumps([{"body": "Студия запуск"}])
+                "openbrand_core.collectors.openbrand.fetch_feed", return_value=json.dumps([{"body": "Студия запуск"}])
             ) as fetch,
             TestClient(self.main.app) as owner,
         ):
@@ -1111,7 +1111,7 @@ class Platform(unittest.TestCase):
                 SMTP_HOST="",
                 RSS_HOSTS="synthetic.example",
             ),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value='[{"body":"Парк запуск"}]'),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value='[{"body":"Парк запуск"}]'),
             TestClient(self.main.app) as owner,
             ThreadPoolExecutor(max_workers=2) as pool,
         ):
@@ -1183,7 +1183,7 @@ class Platform(unittest.TestCase):
                     },
                 }
                 with patch(
-                    "sgk.collectors.openbrand.wiki",
+                    "openbrand_core.collectors.openbrand.wiki",
                     side_effect=[
                         {"search": [{"id": entity, "label": name}, {"id": "Q88", "label": name}]},
                         {"entities": {entity: item}},
@@ -1409,7 +1409,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="park.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=batch("test", 15)) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=batch("test", 15)) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="import", version=1, data=batch("import", 15))
@@ -2193,7 +2193,7 @@ class Platform(unittest.TestCase):
         self.post(f"{BASE}/{b}", action="delete", version=1)
 
     def test_competitive_stories_and_reputation(self):
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         a, b, c = [
             self.post(BASE, subject=name, interval=1440, sources=[
@@ -2261,7 +2261,7 @@ class Platform(unittest.TestCase):
         self.assertEqual(incomplete[1]["matched_feeds"]["status"], "evaluated")
 
     def test_cross_project_network(self):
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         names=["Лес","Лес Парк","Сад"]
         ids=[self.post(BASE,subject=name,aliases=["Зелень"],interval=1440)["id"] for name in names]
@@ -2328,7 +2328,7 @@ class Platform(unittest.TestCase):
             self.post(f"{BASE}/{pid}",action="delete",version=1)
 
     def test_connection_map(self):
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config={"subject":"Лес","interval":1440}
         pid=self.post(BASE,**config)["id"]
@@ -2395,7 +2395,7 @@ class Platform(unittest.TestCase):
         self.post(path,action="delete",version=2)
 
     def test_field_radar(self):
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config={"subject":"Сады","interval":1440,"competitors":["Лист"],"keywords":["Полив"]}
         pid=self.post(BASE,**config)["id"]
@@ -2424,7 +2424,7 @@ class Platform(unittest.TestCase):
             insert("www.a","Сады и фонд «Росток» осенью.")
             insert("b","Сады: фонд «Росток» весной.",imported=True)
             insert("b","Сады: фонд «Росток» сегодня.",0)
-        with patch("apps.api.openbrand.completion") as model,patch("sgk.collectors.openbrand.wiki") as wiki:
+        with patch("apps.api.openbrand.completion") as model,patch("openbrand_core.collectors.openbrand.wiki") as wiki:
             radar=self.client.get(route).json()["radar"]
             answer=self.post(path+"/analyst",question="Какие спикеры появились за сутки?")
             model.assert_not_called()
@@ -2455,7 +2455,7 @@ class Platform(unittest.TestCase):
         from openpyxl import load_workbook
 
         from apps.api.digests import refresh_digests
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config = {"subject": "Альфа", "aliases": ["Alpha"], "competitors": ["Дельта"],
                   "products": ["Пульс"], "interval": 1440}
@@ -2490,7 +2490,7 @@ class Platform(unittest.TestCase):
             for host in ("a", "b"):
                 insert(1, host, f"Альфа vs Дельта. Альфа против Пульс. Альфа vs Alpha. {host}")
                 insert(1, host, f"Альфа: компания «Тихая Роща» на форуме. {host}")
-        with patch("sgk.collectors.openbrand.wiki") as wiki, patch("apps.api.openbrand.completion") as model:
+        with patch("openbrand_core.collectors.openbrand.wiki") as wiki, patch("apps.api.openbrand.completion") as model:
             report = self.client.get(route).json()
             answer = self.post(path + "/analyst", question="С кем сравнивают за вчера?")
             wiki.assert_not_called()
@@ -2742,7 +2742,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="story.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=feed) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=feed) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.assertEqual(self.client.get(endpoint).json()["examined"], 0)
@@ -2826,7 +2826,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=feed),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=feed),
         ):
             trial = self.post(path, action="test", version=1)
             self.assertFalse(copies())
@@ -2928,7 +2928,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="first.example,www.first.example,second.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=feed),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=feed),
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="start", trial=trial["id"], version=1)
@@ -3033,7 +3033,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=feed),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=feed),
         ):
             trial = self.post(path, action="test", version=1)
             self.post(
@@ -3130,7 +3130,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="garden.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=batch("test", 5)) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=batch("test", 5)) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="start", trial=trial["id"], version=1)
@@ -3224,7 +3224,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="signals.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=batch("test", 20, 20)) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=batch("test", 20, 20)) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="import", version=1, data=batch("import", 20, 20))
@@ -3349,7 +3349,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="advice.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=[payload(i) for i in range(4)]) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=[payload(i) for i in range(4)]) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="import", version=1, data=json.dumps([{"body": "Сады парк"}]))
@@ -3389,7 +3389,7 @@ class Platform(unittest.TestCase):
         payload = json.dumps([{"body": f"Сады парк {i}"} for i in range(10)])
         with (
             patch.dict(os.environ, RSS_HOSTS="repeat.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=payload) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=payload) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="start", trial=trial["id"], version=1)
@@ -3444,7 +3444,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="feeds.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=fetch),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=fetch),
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="start", trial=trial["id"], version=1)
@@ -3495,7 +3495,7 @@ class Platform(unittest.TestCase):
 
     def test_query_performance(self):
         from apps.api.openbrand_runs import tick
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config = {"subject":"Сад","mode":"Manual","queries":["полив","цветы","грядки"],
                   "sources":[{"kind":"search","approved":True,"url":"https://garden.example/?q={q}"}]}
@@ -3506,7 +3506,7 @@ class Platform(unittest.TestCase):
         payloads=[json.dumps([{"body": t} for t in texts[i:i+3]]) for i in range(0,12,3)]
         with (
             patch.dict(os.environ,RSS_HOSTS="garden.example"),
-            patch("sgk.collectors.openbrand.fetch_feed",return_value=payloads[0]) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed",return_value=payloads[0]) as fetch,
         ):
             trial=self.post(path,action="test",version=1)
             self.post(path,action="import",version=1,data='[{"body":"Сад полив цветы импорт"}]')
@@ -3588,7 +3588,7 @@ class Platform(unittest.TestCase):
 
     def test_query_suggestions(self):
         from apps.api.openbrand_runs import tick
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config = {"subject":"Лес Сад", "mode":"Manual", "sources":[
             {"kind":"api","approved":True,"url":f"https://{host}.example/feed"} for host in ("a","b")]}
@@ -3605,7 +3605,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ,RSS_HOSTS="a.example,b.example"),
-            patch("sgk.collectors.openbrand.fetch_feed",side_effect=feed) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed",side_effect=feed) as fetch,
         ):
             trial=self.post(path,action="test",version=1)
             self.post(path,action="import",version=1,data='[{"body":"Лес Сад школьная теплица осенью"}]')
@@ -3648,7 +3648,7 @@ class Platform(unittest.TestCase):
 
     def test_optimization(self):
         from apps.api.openbrand_runs import tick
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config = {"subject":"Сад","interval":1440,
                   "sources":[{"kind":"api","approved":True,"url":"https://garden.example/api"}]}
@@ -3660,7 +3660,7 @@ class Platform(unittest.TestCase):
         self.assertEqual(self.client.get(route).json()["status"],"no_data")
         with (
             patch.dict(os.environ,RSS_HOSTS="garden.example"),
-            patch("sgk.collectors.openbrand.fetch_feed",return_value=json.dumps([{"body": t} for t in texts])) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed",return_value=json.dumps([{"body": t} for t in texts])) as fetch,
         ):
             trial=self.post(path,action="test",version=1)
             self.post(path,action="start",trial=trial["id"],version=1)
@@ -3749,7 +3749,7 @@ class Platform(unittest.TestCase):
 
     def test_relevance_learning(self):
         from apps.api.openbrand_runs import tick
-        from sgk.search.strategy import fingerprint
+        from openbrand_core.search.strategy import fingerprint
 
         config = {"subject": "Сад", "keywords": ["рассада"], "regions":["Омск"],
                   "sources":[{"kind":"api","approved":True,"url":"https://garden.example/feed"}]}
@@ -3760,7 +3760,7 @@ class Platform(unittest.TestCase):
                  "Сад кинотеатр открытие сезона", "Сад кинотеатр афиша", "Сад кинотеатры"]
         with (
             patch.dict(os.environ, RSS_HOSTS="garden.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=json.dumps([{"body": t} for t in texts])),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=json.dumps([{"body": t} for t in texts])),
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="start", trial=trial["id"], version=1)
@@ -3808,7 +3808,7 @@ class Platform(unittest.TestCase):
         self.assertEqual(self.client.post(route,json=payload(texts[0],None,1)).status_code,409)
         with (
             patch.dict(os.environ, RSS_HOSTS="garden.example"),
-            patch("sgk.collectors.openbrand.fetch_feed",
+            patch("openbrand_core.collectors.openbrand.fetch_feed",
                   return_value='[{"body":"Сад кинотеатр сеанс"},{"body":"Сад открытие теплицы"}]'),
         ):
             trial = self.post(path, action="test", version=2)
@@ -3834,7 +3834,7 @@ class Platform(unittest.TestCase):
         data = json.dumps([{"body": text} for text in ("Сад рассада", "Сад концерт", "Парк ремонт")])
         with (
             patch.dict(os.environ, RSS_HOSTS="garden.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=data) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=data) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="import", version=1, data='[{"body":"Сад импорт"}]')
@@ -3912,7 +3912,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="feeds.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=fetch),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=fetch),
         ):
             trial = self.post(path, action="test", version=1)
             self.post(path, action="start", trial=trial["id"], version=1)
@@ -3943,7 +3943,7 @@ class Platform(unittest.TestCase):
         data = json.dumps([{"body": "Парк first"}, {"body": "Парк \ud800"}, {"body": "Парк", "language": "\0"}])
         with (
             patch.dict(os.environ, RSS_HOSTS="feeds.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=["[]", data, "[]", TimeoutError(), data]) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=["[]", data, "[]", TimeoutError(), data]) as fetch,
         ):
             self.assertEqual(self.post(path, action="test", version=1)["result"]["verified"], 0)
             trial = self.post(path, action="test", version=1)
@@ -3984,7 +3984,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="feeds.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value='[{"body":"Парк открылся"}]'),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value='[{"body":"Парк открылся"}]'),
         ):
             for path in paths:
                 trial = self.post(path, action="test", version=1)
@@ -4028,7 +4028,7 @@ class Platform(unittest.TestCase):
         with (
             patch.dict(os.environ, RSS_HOSTS="feed.example"),
             patch(
-                "sgk.collectors.openbrand.fetch_feed",
+                "openbrand_core.collectors.openbrand.fetch_feed",
                 return_value=json.dumps(
                     [{"body": x} for x in ["Объект запуск", "Объект запуск реклама", "Объект"]]
                 ),
@@ -4056,7 +4056,7 @@ class Platform(unittest.TestCase):
             </item></channel></rss>"""
         with (
             patch.dict(os.environ, RSS_HOSTS="feed.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=xml),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=xml),
         ):
             result = records(Source(url="https://feed.example/rss", approved=True, kind="rss"), p, [])
             self.assertEqual(result[0]["body"], "Test")
@@ -4065,7 +4065,7 @@ class Platform(unittest.TestCase):
             <updated>2026-01-01T10:00:00Z</updated></entry></feed>"""
         with (
             patch.dict(os.environ, RSS_HOSTS="feed.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=atom),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=atom),
         ):
             [updated] = records(Source(url="https://feed.example/atom", approved=True, kind="rss"), p, [])
             self.assertEqual(updated["published"], "")
@@ -4091,7 +4091,7 @@ class Platform(unittest.TestCase):
           </entry></feed>""".encode()
         with (
             patch.dict(os.environ, RSS_HOSTS="feed.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=[rss, atom]) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=[rss, atom]) as fetch,
         ):
             result = self.post(
                 "/api/v1/openbrand/sources/evaluate",
@@ -4144,7 +4144,7 @@ class Platform(unittest.TestCase):
                 OB_OPERATOR_HOSTS="",
             ),
             patch("apps.api.openbrand.fetch_html", return_value=page),
-            patch("sgk.collectors.openbrand.fetch_feed") as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed") as fetch,
         ):
             result = self.post("/api/v1/openbrand/sources?explain=true", **cfg, sources=[site])
             _, search, blog = result["sources"]
@@ -4202,9 +4202,9 @@ class Platform(unittest.TestCase):
         with (
             patch.dict(os.environ, RSS_HOSTS="community.example"),
             patch(
-                "sgk.collectors.openbrand.fetch_feed", side_effect=[json.dumps(forum), json.dumps(wall)]
+                "openbrand_core.collectors.openbrand.fetch_feed", side_effect=[json.dumps(forum), json.dumps(wall)]
             ) as feed,
-            patch("sgk.collectors.openbrand.fetch_html", return_value=page.encode()) as html,
+            patch("openbrand_core.collectors.openbrand.fetch_html", return_value=page.encode()) as html,
         ):
             result = self.post(endpoint, subject="Парк", sources=sources)
             self.assertEqual(result["unique_matches"], 3)
@@ -4237,7 +4237,7 @@ class Platform(unittest.TestCase):
         wall = {
             "response": {"items": [{"owner_id": -45, "id": 23, "text": "Парк запуск", "date": 1700000000}]}
         }
-        with patch("sgk.collectors.openbrand.fetch_feed") as feed:
+        with patch("openbrand_core.collectors.openbrand.fetch_feed") as feed:
             for data in (telegram, wall, telegram):
                 result = self.post(path, action="import", version=1, data=json.dumps(data))
             self.assertEqual(result["result"]["duplicates"], 1)
@@ -4294,7 +4294,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=fetch),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=fetch),
         ):
             review = self.post("/api/v1/openbrand/sources/evaluate", **cfg)
             self.assertEqual(review["ranking"], [0, 1, 2])
@@ -4314,7 +4314,7 @@ class Platform(unittest.TestCase):
 
         with (
             patch.dict(os.environ, RSS_HOSTS="a.example,b.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value='[{"body":"Сады"}]') as fetch_one,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value='[{"body":"Сады"}]') as fetch_one,
         ):
             self.post("/api/v1/openbrand/sources/evaluate", **cfg, budget=1)
             fetch_one.assert_called_once()
@@ -4354,7 +4354,7 @@ class Platform(unittest.TestCase):
         before = totals()
         with (
             patch.dict(os.environ, RSS_HOSTS="news.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=[json.dumps(d) for d in data]),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=[json.dumps(d) for d in data]),
             patch("apps.api.openbrand_runs.completion") as model,
         ):
             result = self.post(endpoint, **cfg)
@@ -4382,7 +4382,7 @@ class Platform(unittest.TestCase):
         with (
             patch.dict(os.environ, RSS_HOSTS="news.example"),
             patch(
-                "sgk.collectors.openbrand.fetch_feed", side_effect=[TimeoutError(), payload, payload]
+                "openbrand_core.collectors.openbrand.fetch_feed", side_effect=[TimeoutError(), payload, payload]
             ) as fetch,
         ):
             result = self.post(endpoint, subject="Тема", sources=sources, budget=4)
@@ -4428,7 +4428,7 @@ class Platform(unittest.TestCase):
         data = [[text, "Новости. " + text], [text + " Подробности."], [text + " 12", text + " 13"]]
         with (
             patch.dict(os.environ, RSS_HOSTS="press.example"),
-            patch("sgk.collectors.openbrand.fetch_feed",
+            patch("openbrand_core.collectors.openbrand.fetch_feed",
                   side_effect=[json.dumps([{"body": t} for t in batch]) for batch in data]),
         ):
             report = self.post("/api/v1/openbrand/sources/evaluate", subject="Вектор", sources=sources)
@@ -4481,7 +4481,7 @@ class Platform(unittest.TestCase):
         allow = b"User-agent: *\nAllow: /"
         with (
             patch.dict(os.environ, RSS_HOSTS="news.example"),
-            patch("sgk.collectors.network.fetch_public", side_effect=[allow, page]) as fetch,
+            patch("openbrand_core.collectors.network.fetch_public", side_effect=[allow, page]) as fetch,
         ):
             result = records(source, project, [])
             self.assertEqual([call.args[0].path for call in fetch.call_args_list], ["/robots.txt", "/press/"])
@@ -4492,14 +4492,14 @@ class Platform(unittest.TestCase):
         ])
         with (
             patch.dict(os.environ, RSS_HOSTS="news.example"),
-            patch("sgk.collectors.network.fetch_public", return_value=b"User-agent: *\nDisallow: /") as fetch,
+            patch("openbrand_core.collectors.network.fetch_public", return_value=b"User-agent: *\nDisallow: /") as fetch,
             self.assertRaisesRegex(ValueError, "robots policy"),
         ):
             records(source, project, [])
         fetch.assert_called_once()
 
     def test_html_main_fallback(self):
-        from sgk.collectors.articles import articles
+        from openbrand_core.collectors.articles import articles
 
         url = "https://news.example/"
         page = b'<main><h1>News</h1><p>First<br>line</p><footer>Noise</footer></main>'
@@ -4515,7 +4515,7 @@ class Platform(unittest.TestCase):
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="", RSS_HOSTS="blocked.example"),
             patch(
-                "sgk.collectors.network.fetch_public", return_value=b"User-agent: *\nDisallow: /news"
+                "openbrand_core.collectors.network.fetch_public", return_value=b"User-agent: *\nDisallow: /news"
             ) as read,
         ):
             result = self.post("/api/v1/openbrand/sources?explain=true", subject="Тема", sources=[source])
@@ -4540,7 +4540,7 @@ class Platform(unittest.TestCase):
                  <a href='https://t.me/public_channel'>repeat</a>"""
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="https://catalog.example/?q={q}"),
-            patch("sgk.collectors.openbrand.fetch_feed", side_effect=TimeoutError()),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", side_effect=TimeoutError()),
             patch("apps.api.openbrand.fetch_html", side_effect=[TimeoutError(), page, page]) as read,
         ):
             result = self.post(url, subject="Тема", sources=seeds)
@@ -4569,8 +4569,8 @@ class Platform(unittest.TestCase):
         }
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="", OB_SEARCH_RSS_URL="", RSS_HOSTS="press.example"),
-            patch("sgk.collectors.openbrand.wiki", return_value={"entities": {"Q42": {"claims": claims}}}),
-            patch("sgk.collectors.network.fetch_public") as network,
+            patch("openbrand_core.collectors.openbrand.wiki", return_value={"entities": {"Q42": {"claims": claims}}}),
+            patch("openbrand_core.collectors.network.fetch_public") as network,
         ):
             result = self.post("/api/v1/openbrand/research", subject="Условный проект", entity="Q42")
             network.assert_not_called()
@@ -4597,7 +4597,7 @@ class Platform(unittest.TestCase):
         page = b'<a href="/feed">RSS</a><a href="https://t.me/park_news">channel</a>'
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="", OB_SEARCH_RSS_URL="", RSS_HOSTS="press.example"),
-            patch("sgk.collectors.openbrand.wiki", side_effect=TimeoutError()) as wiki,
+            patch("openbrand_core.collectors.openbrand.wiki", side_effect=TimeoutError()) as wiki,
             patch("apps.api.openbrand.fetch_html", return_value=page) as read,
         ):
             self.assertEqual(self.client.post(route + "2").status_code, 409)
@@ -4626,8 +4626,8 @@ class Platform(unittest.TestCase):
         before = self.client.get(BASE).json()
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="", OB_SEARCH_RSS_URL=""),
-            patch("sgk.collectors.openbrand.wiki") as wiki,
-            patch("sgk.collectors.openbrand.fetch_feed") as fetch,
+            patch("openbrand_core.collectors.openbrand.wiki") as wiki,
+            patch("openbrand_core.collectors.openbrand.fetch_feed") as fetch,
         ):
             wiki.side_effect = [
                 {"search": [match]},
@@ -4693,7 +4693,7 @@ class Platform(unittest.TestCase):
         route = "/api/v1/openbrand/research"
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="", OB_SEARCH_RSS_URL=""),
-            patch("sgk.collectors.openbrand.wiki") as wiki,
+            patch("openbrand_core.collectors.openbrand.wiki") as wiki,
         ):
             wiki.side_effect = [*first, hits, {"entities": related}]
             result = self.post(route, subject="Мастерская", entity="Q1", competitors=["Другой"])
@@ -4718,8 +4718,8 @@ class Platform(unittest.TestCase):
         item = {"claims": {"P856": [{"mainsnak": {"datavalue": {"value": url}}}]}}
         with (
             patch.dict(os.environ, OB_DIRECTORY_URL="https://catalog.example/?q={q}"),
-            patch("sgk.collectors.openbrand.wiki", return_value={"entities": {"Q42": item}}),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=b'{"invalid":true}') as directory,
+            patch("openbrand_core.collectors.openbrand.wiki", return_value={"entities": {"Q42": item}}),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=b'{"invalid":true}') as directory,
             patch("apps.api.openbrand.fetch_html") as read,
         ):
             result = self.post("/api/v1/openbrand/research", subject="Тема", entity="Q42")
@@ -4794,7 +4794,7 @@ class Platform(unittest.TestCase):
         self.assertEqual(self.post(path, action="ask", version=2, data="Какие риски?")["intent"], "risks")
 
     def test_russian_tone_context(self):
-        from sgk.search.strategy import evaluate_rules
+        from openbrand_core.search.strategy import evaluate_rules
 
         p = MonitoringProject(subject="Вектор", notify="negative")
         for phrase in ("работает без сбоев", "жалоб не поступало", "не было аварий", "ошибок нет",
@@ -4822,7 +4822,7 @@ class Platform(unittest.TestCase):
                 CORPORATE_AI_URL="https://llm.example",
                 OB_AI_CALL_RUB="0.05",
             ),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=json.dumps([{"body": message}])),
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=json.dumps([{"body": message}])),
             patch("apps.api.openbrand_runs.completion") as model,
         ):
             self.post(path, action="test", version=1)
@@ -4856,7 +4856,7 @@ class Platform(unittest.TestCase):
         data = json.dumps([{"body": "Сервис запуск"}, {"body": "Сервис обновление"}])
         with (
             patch.dict(os.environ, RSS_HOSTS="search.example", OB_OPERATOR_HOSTS="search.example"),
-            patch("sgk.collectors.openbrand.fetch_feed", return_value=data) as fetch,
+            patch("openbrand_core.collectors.openbrand.fetch_feed", return_value=data) as fetch,
         ):
             trial = self.post(path, action="test", version=1)
             self.assertIn("-%22", fetch.call_args.args[0])
@@ -4897,7 +4897,7 @@ class Platform(unittest.TestCase):
                     os.environ, RSS_HOSTS="synthetic.example", OB_ONLY="1", OB_NATIVE="1", SMTP_HOST=""
                 ),
                 patch(
-                    "sgk.collectors.openbrand.fetch_feed",
+                    "openbrand_core.collectors.openbrand.fetch_feed",
                     return_value=json.dumps([{"body": "Второй проект запуск"}]),
                 ),
             ):

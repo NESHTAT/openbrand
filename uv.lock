@@ -390,7 +390,7 @@ wheels = [
 
 [[package]]
 name = "openbrand"
-version = "0.1.0b5"
+version = "0.1.0b6"
 source = { virtual = "." }
 dependencies = [
     { name = "alembic" },

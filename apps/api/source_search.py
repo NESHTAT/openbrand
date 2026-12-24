@@ -11,9 +11,9 @@ from urllib.parse import urlsplit
 
 from lxml.etree import LxmlError
 
-from sgk.collectors.network import UpstreamError, validated
-from sgk.collectors.openbrand import records, suggestions
-from sgk.search.strategy import Source, evaluate_record, fingerprint
+from openbrand_core.collectors.network import UpstreamError, validated
+from openbrand_core.collectors.openbrand import records, suggestions
+from openbrand_core.search.strategy import Source, evaluate_record, fingerprint
 
 from .discovery import candidates
 from .reprints import Reprints

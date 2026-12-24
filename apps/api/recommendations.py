@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from sgk.storage.database import rows
+from openbrand_core.storage.database import rows
 
 _FILTERS = {
     "identity": "Проверьте варианты названия и бренды в стратегии.",

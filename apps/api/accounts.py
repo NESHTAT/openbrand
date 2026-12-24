@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import EmailStr, Field, StringConstraints, field_validator
 from sqlalchemy.exc import IntegrityError
 
-from sgk.search.strategy import Strict
+from openbrand_core.search.strategy import Strict
 
 from . import mail, security_mail
 from .account_admin import register_admin

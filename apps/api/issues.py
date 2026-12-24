@@ -4,7 +4,7 @@ import re
 from collections import Counter
 from datetime import UTC, timedelta
 
-from sgk.search.strategy import norm
+from openbrand_core.search.strategy import norm
 
 from .comparison import compare
 from .core import rows

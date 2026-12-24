@@ -4,7 +4,7 @@ from urllib.parse import urljoin, urlsplit
 
 from lxml import html
 
-from sgk.collectors.native_feed import decode
+from openbrand_core.collectors.native_feed import decode
 
 SKIP = {
     "script", "style", "nav", "aside", "footer", "form", "template", "noscript",

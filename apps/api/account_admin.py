@@ -5,7 +5,7 @@ from typing import Literal, get_args
 
 from fastapi import HTTPException, Query
 
-from sgk.search.strategy import Strict
+from openbrand_core.search.strategy import Strict
 
 from .core import audit, rows, sql
 from .registration import require_operator

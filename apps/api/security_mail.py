@@ -6,7 +6,7 @@ from datetime import UTC
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from sgk.storage.database import sql
+from openbrand_core.storage.database import sql
 
 from . import mail
 

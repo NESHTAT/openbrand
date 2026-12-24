@@ -98,7 +98,7 @@ export OB_FEED_PARSER="$PWD/rust/collector/target/release/openbrand-feed"
 uv run --locked python native.py
 ```
 
-On Windows, set `OB_FEED_PARSER` to the full path to `openbrand-feed.exe`. Unset it and restart to restore the default parser used by beta.5 desktop packages.
+On Windows, set `OB_FEED_PARSER` to the full path to `openbrand-feed.exe`. Unset it and restart to restore the default parser used by the desktop packages.
 
 OpenBrand checks permissions and fetches the document. The parser reads it from stdin, writes JSON to stdout, and does not follow links. Limits: UTF-8, 500,000 bytes, the first 500 entries, and five seconds. Parse errors do not trigger another request. Use the default parser for RSS 1.0, other encodings, or unsupported extensions. Rebuild the parser after updating the source.
 

@@ -5,9 +5,9 @@ from http.client import HTTPException
 
 from pydantic import ValidationError
 
-from sgk.collectors.network import UpstreamError
-from sgk.collectors.openbrand import discover, industry_peers
-from sgk.search.strategy import MonitoringProject, norm, propose, unique
+from openbrand_core.collectors.network import UpstreamError
+from openbrand_core.collectors.openbrand import discover, industry_peers
+from openbrand_core.search.strategy import MonitoringProject, norm, propose, unique
 
 from .source_search import reason, review_step, search_sources, source_candidates
 

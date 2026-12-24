@@ -4,9 +4,9 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import Field
 
-from sgk.collectors.community import social_export
-from sgk.collectors.network import fetch_html
-from sgk.search.strategy import MonitoringProject, Strict, Terms, evaluate_rules, propose, unique
+from openbrand_core.collectors.community import social_export
+from openbrand_core.collectors.network import fetch_html
+from openbrand_core.search.strategy import MonitoringProject, Strict, Terms, evaluate_rules, propose, unique
 
 from .ai import completion, configured
 from .analyst import Question, analyze

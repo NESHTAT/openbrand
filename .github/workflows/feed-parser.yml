@@ -3,7 +3,7 @@ on:
   pull_request:
     paths:
       - rust/collector/**
-      - sgk/collectors/**
+      - openbrand_core/collectors/**
       - tests/check_openbrand.py
       - .github/workflows/feed-parser.yml
   workflow_dispatch:

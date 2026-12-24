@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import timedelta
 from itertools import pairwise
 
-from sgk.search.strategy import MonitoringProject
+from openbrand_core.search.strategy import MonitoringProject
 
 from .core import rows, sql
 from .source_search import source_candidates

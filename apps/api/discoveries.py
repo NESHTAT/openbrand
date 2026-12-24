@@ -5,8 +5,8 @@ from collections import defaultdict
 from datetime import timedelta
 from itertools import islice
 
-from sgk.search.strategy import norm
-from sgk.storage.database import rows
+from openbrand_core.search.strategy import norm
+from openbrand_core.storage.database import rows
 
 from .comparison import compare
 from .propagation import hostname

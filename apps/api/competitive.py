@@ -2,7 +2,7 @@
 
 from itertools import combinations
 
-from sgk.storage.database import rows
+from openbrand_core.storage.database import rows
 
 from .comparison import compare
 from .cross_project import network

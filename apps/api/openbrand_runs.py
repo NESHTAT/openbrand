@@ -12,10 +12,10 @@ import httpx
 from lxml.etree import LxmlError
 from pydantic import Field
 
-from sgk.collectors.network import UpstreamError
-from sgk.collectors.openbrand import records
-from sgk.search.strategy import MonitoringProject, Strict, Terms, evaluate_record, fingerprint, norm
-from sgk.storage.database import rows, sql
+from openbrand_core.collectors.network import UpstreamError
+from openbrand_core.collectors.openbrand import records
+from openbrand_core.search.strategy import MonitoringProject, Strict, Terms, evaluate_record, fingerprint, norm
+from openbrand_core.storage.database import rows, sql
 
 from .ai import completion, configured
 from .digests import refresh_digests
