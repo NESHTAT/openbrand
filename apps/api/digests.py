@@ -5,7 +5,7 @@ import logging
 import re
 from datetime import UTC, timedelta
 
-from sgk.storage.database import rows, sql
+from openbrand_core.storage.database import rows, sql
 
 from .discoveries import digest_discoveries
 from .project_audit import snapshot

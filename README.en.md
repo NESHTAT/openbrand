@@ -17,7 +17,7 @@ Say your delivery service gets 30 mentions in one morning. Here’s how to find 
 2. **[Check the timeline](docs/guide.en.md#investigate-a-signal)** to see which sites published similar stories and when.
 3. **[Compare brands](docs/guide.en.md#compare-brands)** by share of voice and sentiment. Share your findings in PDF, Excel, or Word.
 
-### Get started
+### Get started · [beta.6](CHANGELOG.md)
 
 OpenBrand runs on **macOS, Windows, and Linux** and stores data on your computer. The installer includes everything you need. The English guide translates the Russian interface labels.
 

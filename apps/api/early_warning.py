@@ -3,7 +3,7 @@
 from collections import Counter
 from datetime import timedelta
 
-from sgk.storage.database import rows
+from openbrand_core.storage.database import rows
 
 from .propagation import hostname
 from .stories import WINDOW, groups

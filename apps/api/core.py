@@ -4,7 +4,7 @@ import secrets
 
 from redis import Redis
 
-from sgk.storage.database import get_engine, rows, sql
+from openbrand_core.storage.database import get_engine, rows, sql
 
 from .passwords import PasswordService
 
@@ -13,7 +13,7 @@ __all__ = ["audit", "demo", "digest", "engine", "hasher", "issue", "redis", "row
 engine = get_engine()
 redis = Redis.from_url(os.environ["REDIS_URL"])
 hasher = PasswordService()
-demo = os.getenv("SGK_DEMO") == "1"
+demo = os.getenv("OB_DEMO") == "1"
 
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()

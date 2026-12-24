@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 import pgserver
 
-from sgk.storage.local import local_db
+from openbrand_core.storage.local import local_db
 
 LOCAL = Path(os.environ.get("OPENBRAND_DATA_DIR", Path(__file__).resolve().parent / ".local"))
 BIN = Path(pgserver.__file__).parent / "pginstall/bin"

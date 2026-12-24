@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import Field
 
-from sgk.search.strategy import Strict, norm
+from openbrand_core.search.strategy import Strict, norm
 
 from .core import audit, rows, sql
 from .stories import WINDOW, ignored_words, words

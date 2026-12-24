@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import timedelta
 from itertools import pairwise
 
-from sgk.storage.database import rows, sql
+from openbrand_core.storage.database import rows, sql
 
 from .propagation import hostname
 

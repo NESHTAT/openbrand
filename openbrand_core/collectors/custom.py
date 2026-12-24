@@ -8,8 +8,8 @@ from urllib.parse import urlsplit
 
 import feedparser
 
-from sgk.collectors.native_feed import decode, prepare_entry
-from sgk.collectors.network import UpstreamError
+from openbrand_core.collectors.native_feed import decode, prepare_entry
+from openbrand_core.collectors.network import UpstreamError
 
 
 def rss_records(payload, outlet, *, host=None, classify=None, publication_only=False, entry_text=None):

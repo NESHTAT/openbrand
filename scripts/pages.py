@@ -77,9 +77,9 @@ def export(target, desktop=False):
     if desktop:
         notices(target)
         files = [Path(name) for name in ("native.py", "backup.py", "assets/fonts/LICENSE", "assets/fonts/DejaVuSans.ttf")]
-        for folder in ("apps/api", "sgk", "migrations/versions"):
+        for folder in ("apps/api", "openbrand_core", "migrations/versions"):
             files.extend(p.relative_to(ROOT) for p in (ROOT / folder).rglob("*.py")
-                         if not p.is_relative_to(ROOT / "sgk/ui"))
+                         if not p.is_relative_to(ROOT / "openbrand_core/ui"))
         for name in files:
             (target / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, target / name)

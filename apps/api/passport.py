@@ -4,10 +4,10 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from sgk.collectors.network import fetch_public
-from sgk.collectors.openbrand import wiki
-from sgk.search.strategy import MonitoringProject
-from sgk.storage.database import rows
+from openbrand_core.collectors.network import fetch_public
+from openbrand_core.collectors.openbrand import wiki
+from openbrand_core.search.strategy import MonitoringProject
+from openbrand_core.storage.database import rows
 
 from .reputation import reputation
 

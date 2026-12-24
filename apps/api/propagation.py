@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from itertools import groupby
 from urllib.parse import urlsplit
 
-from sgk.storage.database import rows
+from openbrand_core.storage.database import rows
 
 
 def hostname(url):

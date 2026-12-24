@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 from itertools import pairwise
 
-from sgk.search.strategy import norm
+from openbrand_core.search.strategy import norm
 
 from .core import rows
 from .propagation import hostname

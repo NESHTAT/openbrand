@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from fastapi import HTTPException, Query
 from pydantic import Field, StringConstraints, model_validator
 
-from sgk.search.strategy import Strict
+from openbrand_core.search.strategy import Strict
 
 from .core import audit, rows, sql
 

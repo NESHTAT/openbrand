@@ -4,8 +4,8 @@ import re
 from collections import Counter
 from datetime import UTC, timedelta
 
-from sgk.search.strategy import norm
-from sgk.storage.database import rows
+from openbrand_core.search.strategy import norm
+from openbrand_core.storage.database import rows
 
 from .propagation import exact_copies, hostname, propagation
 

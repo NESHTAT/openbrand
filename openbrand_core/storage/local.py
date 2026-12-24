@@ -17,7 +17,7 @@ except ModuleNotFoundError as error:
         raise
     pgserver = None  # Проверка URL и построение реестра работают без PostgreSQL.
 
-from sgk.storage.database import get_engine
+from openbrand_core.storage.database import get_engine
 
 
 def grant_owner(path, directory=False):

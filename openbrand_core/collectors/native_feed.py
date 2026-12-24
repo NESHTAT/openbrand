@@ -7,7 +7,7 @@ from pathlib import Path
 
 from feedparser.datetimes import _parse_date
 
-from sgk.collectors.network import UpstreamError
+from openbrand_core.collectors.network import UpstreamError
 
 
 def decode(kind, payload):

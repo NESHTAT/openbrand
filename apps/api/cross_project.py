@@ -4,7 +4,7 @@ import re
 from collections import Counter, defaultdict
 from itertools import combinations
 
-from sgk.search.strategy import norm
+from openbrand_core.search.strategy import norm
 
 from .propagation import hostname
 from .stories import WINDOW, groups, ignored_words, story_terms
