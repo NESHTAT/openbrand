@@ -1,0 +1,105 @@
+# OpenBrand × НЕШТАТ
+
+[Русский](README.md) · **English**
+
+**OpenBrand is an independent platform for media monitoring and reputation analysis.** Track mentions of companies, products, and topics in public sources, compare brands, and investigate spikes in negative coverage. Follow a signal back to the original posts to check the evidence before sharing a report.
+
+[Try the demo](https://openbrand.neshtat.ru/?section=reports) · [Download](https://openbrand.neshtat.ru/?section=downloads) · [Quick start](#quick-start) · [Your first project](docs/first-project.en.md) · [Changelog](CHANGELOG.md) · [Terms of use](LICENSE)
+
+**New in beta.5.** Compare up to five projects by share of voice, sentiment, and daily activity. Split the weight of identical texts across projects and review potential competitors based on direct comparisons in published articles.
+
+[![OpenBrand overview with fictional data](frontend/public/site/overview-1440-light.png)](https://openbrand.neshtat.ru/?section=analytics)
+
+## How OpenBrand works
+
+1. **Define your subject.** Enter a name, alternative spellings, competitors, and exclusions.
+2. **Check your sources.** Review sample results and repeated texts. Only connect sources you have permission to monitor.
+3. **Schedule collection.** Track changes in sentiment and inspect the posts behind a spike.
+4. **Share the findings.** Prepare a summary, assign a follow-up, or export a PDF, Excel, or Word report.
+
+The [browser demo](https://openbrand.neshtat.ru/?section=reports) uses fictional data and runs without an account, API, or database. Choose a company and a period, then open a post. The app and demo use Russian labels. The English guide includes those labels alongside their translations.
+
+## Quick start
+
+Download the package for your system from [GitHub Releases](https://github.com/NESHTAT/openbrand/releases). Check the release notes for supported platforms, installation limits, and SHA-256 checksums. The desktop packages include Python, PostgreSQL, and the web interface.
+
+| Platform | Installation |
+|---|---|
+| macOS, Apple Silicon | Open the `.dmg`, drag OpenBrand into Applications, and launch it from there. |
+| Windows x64 | Run the `.exe`, then open OpenBrand from the Start menu. |
+| Linux x64 | Mark the `.AppImage` as executable and open it in an X11 or XWayland desktop session. |
+
+OpenBrand opens in your browser. Select **Данные первого входа** (First sign-in details) in the app window or the OpenBrand menu on macOS. Sign in, change your password in your profile, save your recovery code, and delete the first sign-in file.
+
+Closing the browser tab leaves collection running. Select **Завершить OpenBrand** (Quit OpenBrand) to stop the server and database.
+
+## Where your data lives
+
+The desktop app stores PostgreSQL data, settings, and backups in your user profile:
+
+- macOS: `~/Library/OpenBrand`
+- Windows: `%LOCALAPPDATA%\OpenBrand`
+- Linux: `$XDG_DATA_HOME/openbrand` (defaults to `~/.local/share/openbrand`)
+
+Before upgrading, quit OpenBrand and make a secure copy of the entire profile folder. Do not upload it to GitHub.
+
+The server listens only on `127.0.0.1:18740`. Collection contacts your selected sources. Local sentiment rules run on your device. The optional enterprise AI integration sends text to an external service for processing.
+
+## Run from source
+
+Install [uv](https://docs.astral.sh/uv/), Node.js 22.12 or later, and npm. From the repository root, run:
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run build
+uv run --locked --managed-python --python 3.12.16 native.py
+```
+
+Open the [local app](http://127.0.0.1:18740/projects). Source installations use a separate `.local/` directory. First sign-in details are in `.local/Вход.txt`. Press `Ctrl+C` to stop the app.
+
+## Compare brands
+
+Open **Конкуренты** (Competitors) and select up to four other projects. Use a separate project for each brand. The comparison includes online posts collected under the current strategy versions over 1, 7, or 30 full UTC days. It excludes imports and the current day.
+
+- **По упоминаниям (By mention).** Suppose two texts appear only in the first project and a third appears in both. The projects have three and one mentions respectively, giving them 75% and 25% of the total.
+- **По текстам (By text).** Each project receives half the weight of the shared text. The shares become 83.3% and 16.7%. Only exact matches count. Post counts and sentiment still describe each project separately.
+- **Динамика (Daily activity).** A dash means no data. Shares require scheduled runs in every project and at least one online mention overall. Use comparable sources and intervals. Share of voice measures your sample, not audience reach or market share.
+- **Возможные конкуренты (Potential competitors).** Expand a name to check direct comparisons on at least two sites. The owner can add a name to the draft list. Saving creates a new strategy version and pauses monitoring.
+
+## Investigate a signal
+
+1. Open **Аналитика → Репутационные риски** (Analytics → Reputation risks). Select a run to see the number of negative posts and the sample size. Gaps, query changes, or small samples can limit the assessment. Examples and recommendations refer to the latest assessment.
+2. In **Обзор** (Overview), expand the project profile, select **Хронология** (Timeline), and click **Показать упоминания** (Show mentions). Stories group similar texts. Expand a site on the map to open the article.
+3. Compare **По публикации** (Publication time) with **По сбору** (Collection time). The map includes online posts and exact copies. Publication dates must include a time zone and cannot be later than collection. Times are shown in UTC. The earliest timestamp in your sample does not establish authorship.
+
+Local rules v2 distinguish Russian phrases such as «из-за сбоев» (due to outages) and «без сбоев» (without outages). Check the context of dictionary-based labels. Existing assessments are not recalculated.
+
+## Compare sources
+
+On approved pages, OpenBrand looks for news sections, blogs, WordPress feeds, and XML links marked RSS or Atom. Each discovered address needs separate approval. Checks and collection can read up to four different hosts in parallel.
+
+Select **Проверить источники** (Check sources). The source with the most groups of relevant posts comes first. Subsequent sources are ranked by the groups they add. If five new groups come from 20 texts checked, the new content rate is 25%. It depends on the sample and comparison order, not the publisher’s reputation.
+
+For texts of 20–512 words, OpenBrand compares four-word sequences. Grouping requires at least 80% overlap in both directions, matching numeric terms, and matching negations checked by the rules. Similarity does not prove copying. Groups are rebuilt for each check or scheduled run. Volume alerts require a spike in both posts and groups. Negative share is assessed separately.
+
+## Collect pages without RSS
+
+For approved HTML sources, OpenBrand checks `robots.txt` and extracts each visible `article` separately, falling back to the first `main`. It skips menus, forms, nested articles, and blocks marked `hidden` or `aria-hidden="true"`. A heading or `rel="bookmark"` link is kept only if it points to the same HTTPS site without query parameters. Otherwise the source URL is used.
+
+OpenBrand reads the returned HTML. It does not run JavaScript, evaluate CSS, or follow links to fetch full articles. A page of previews yields previews.
+
+## Optional Rust parser
+
+Source installations can use an experimental parser for HTML, RSS 2.0, RSS search, Atom 1.0, and JSON Feed 1/1.1. After building the interface, run these commands from the repository root on macOS or Linux with Rust 1.88 or later:
+
+```sh
+cargo build --locked --release --manifest-path rust/collector/Cargo.toml
+export OB_FEED_PARSER="$PWD/rust/collector/target/release/openbrand-feed"
+uv run --locked python native.py
+```
+
+On Windows, set `OB_FEED_PARSER` to the full path to `openbrand-feed.exe`. Unset it and restart to restore the default parser used by beta.5 desktop packages.
+
+OpenBrand checks permissions and fetches the document. The parser reads it from stdin, writes JSON to stdout, and does not follow links. Limits: UTF-8, 500,000 bytes, the first 500 entries, and five seconds. Parse errors do not trigger another request. Use the default parser for RSS 1.0, other encodings, or unsupported extensions. Rebuild the parser after updating the source.
+
+[Development and testing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md) · [Third-party components](THIRD_PARTY.md)
