@@ -5,9 +5,9 @@
 <p align="center"><strong>What are people saying about your brand and its competitors?</strong><br>
 OpenBrand collects posts from public sources, tracks shifts in sentiment, and helps you find the stories behind a spike in mentions.</p>
 
-<p align="center"><a href="https://openbrand.neshtat.ru/?section=reports"><strong>Try the demo</strong></a> · <a href="https://openbrand.neshtat.ru/?section=downloads"><strong>Download the app</strong></a> · <a href="docs/first-project.en.md">Your first project</a></p>
+<p align="center"><a href="https://openbrand.neshtat.ru/en/?section=reports"><strong>Try the demo</strong></a> · <a href="https://openbrand.neshtat.ru/en/?section=downloads"><strong>Download the app</strong></a> · <a href="docs/first-project.en.md">Your first project</a></p>
 
-[![Dashboard and mentions feed for the fictional company Vector 42. Click to open the interactive demo report.](docs/openbrand.png)](https://openbrand.neshtat.ru/?section=reports)
+[![Dashboard and mentions feed for the fictional company Vector 42. Click to open the interactive demo report.](docs/openbrand.png)](https://openbrand.neshtat.ru/en/?section=reports)
 
 ### One story or dozens of complaints?
 

@@ -19,6 +19,19 @@ body[data-map].dark {
   --dim:#b8bbc2;
 }
 body[data-map] header {min-height:80px}
+#language {
+  display:grid;place-items:center;min-width:44px;min-height:44px;
+  font:550 14px Geist,sans-serif;color:inherit;text-decoration:none;border-radius:9px;
+}
+#language:hover,#language:focus-visible {color:var(--accent);background:var(--soft)}
+@media(max-width:740px){
+  body[data-map] #language {margin-left:auto}
+  body[data-map] #language+#theme {margin-left:0}
+}
+@media(max-width:360px){
+  body[data-map] header:has(#language){padding-inline:8px;gap:3px}
+  body[data-map] header:has(#language) .brand{gap:4px;font-size:16px}
+}
 .product-links,.product-links a,.product-steps a,.org-link {
   display:flex;align-items:center;gap:8px;font-size:15px;font-weight:510;
 }

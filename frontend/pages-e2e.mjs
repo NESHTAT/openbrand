@@ -46,6 +46,29 @@ try {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.goto(`${root}?section=reports`);
     await expect(page.locator(".report-totals dd").first()).toBeVisible();
+    await page.goto(`${root}?section=reports&company=kontur&limit=3&period=1`);
+    await page.locator("#language").press("Enter");
+    await expect(page.locator("html")).toHaveAttribute("lang","en");
+    await expect(page.locator("#reading h2")).toHaveText("Report · Kontur");
+    await expect(page.locator(".report-totals dd").first()).toHaveText("3");
+    await expect(page).toHaveURL(/\/en\/\?section=reports&company=kontur&limit=3&period=1/);
+    await page.locator("#language").press("Enter");
+    await expect(page.locator("#reading h2")).toHaveText("Отчёт · Контур");
+    for(const section of ["home","research","monitor","analytics","reports","downloads","guide","docs","about","faq","code","source","install"]){
+      await page.goto(`${root}en/?section=${section}`);
+      await page.evaluate(()=>document.fonts.ready);
+      expect(await page.locator("body").innerText(),section).not.toMatch(/[а-яё]/i);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth),section).toBe(width);
+      if(section==="home"){
+        await page.locator("#see-app").press("Enter");
+        await preview.locator("img").evaluate(img=>img.decode());
+        await page.keyboard.press("Escape");
+      }
+      if(section==="downloads"){
+        expect(JSON.parse(await page.locator("#published-release").textContent())).toEqual(release);
+        await expect(page.locator('.desktop-option a[href*="/releases/download/"]')).toHaveCount(4);
+      }
+    }
     expect(errors).toEqual([]);
     await page.close();
   }

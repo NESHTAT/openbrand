@@ -1,10 +1,60 @@
 """Export the standalone demo only; relative URLs also work under a Pages project path."""
 import json
+import re
 import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "frontend/public"
+
+
+def bilingual(site):
+    """Localize complete text nodes, attributes and literals; share the original images and fonts."""
+    catalog = json.loads((ROOT / "scripts/site_en.json").read_text(encoding="utf-8"))
+    en = site / "en"
+    en.mkdir()
+    base = "https://openbrand.neshtat.ru/"
+    alternatives = (f'<link rel="alternate" hreflang="ru" href="{base}">\n'
+                    f'  <link rel="alternate" hreflang="en" href="{base}en/">')
+    for path in site.iterdir():
+        if path.suffix not in (".html", ".js", ".css"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".html":
+            text = text.replace("</head>", f"  {alternatives}\n</head>")
+            text = text.replace('<button id="theme"', '<a id="language" href="en/" lang="en" hreflang="en" aria-label="English">EN</a>\n    <button id="theme"')
+            path.write_text(text, encoding="utf-8")
+            text = text.replace('<html lang="ru">', '<html lang="en">')
+            text = text.replace('href="en/" lang="en" hreflang="en" aria-label="English">EN',
+                                'href="../" lang="en" hreflang="ru" aria-label="Russian">RU')
+            text = text.replace('https://neshtat.ru/ru/', 'https://neshtat.ru/en/')
+            text = text.replace(f'canonical" href="{base}"', f'canonical" href="{base}en/"')
+            text = text.replace(f'og:url" content="{base}"', f'og:url" content="{base}en/"')
+            text = text.replace('src="marks/', 'src="../marks/').replace('src="neshtat.svg"', 'src="../neshtat.svg"')
+            text = text.replace('src="antenna.webp"', 'src="../antenna.webp"').replace('href="./marks/', 'href="../marks/')
+            pattern = r'"[^"\n]*"|(?<=>)[^<>\n]+(?=<|\n)'
+        elif path.suffix == ".js":
+            text = text.replace('`./${id}-', '`../${id}-').replace('href="./warehouse.svg"', 'href="../warehouse.svg"')
+            pattern = r'"(?:\\.|[^"\\\n])*"|`[^`]*`'
+        else:
+            text = text.replace("url(./", "url(../").replace("url(grain.webp)", "url(../grain.webp)")
+            text = text.replace("url(warehouse.svg)", "url(../warehouse.svg)")
+            pattern = r'"[^"\n]*"'
+
+        def translate(match):
+            token = match.group()
+            if not re.search("[А-Яа-яЁё]", token):
+                return token
+            key = (token[1:-1] if token[0] in '"`' else token).strip()
+            value = catalog[key]
+            if re.findall(r"\$\{[^}]*}", key) != re.findall(r"\$\{[^}]*}", value):
+                raise ValueError(f"Changed placeholders in {key}")
+            return token.replace(key, value)
+
+        localized = re.sub(pattern, translate, text)
+        if re.search("[А-Яа-яЁё]", localized):
+            raise ValueError(f"Untranslated text in {path.name}")
+        (en / path.name).write_text(localized, encoding="utf-8")
 
 
 def notices(target):
@@ -68,3 +118,4 @@ if __name__ == "__main__":
     if out.exists():
         shutil.rmtree(out)
     export(out)
+    bilingual(out)

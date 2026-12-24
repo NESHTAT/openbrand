@@ -13,7 +13,7 @@
 3. **Schedule collection.** Track changes in sentiment and inspect the posts behind a spike.
 4. **Share the findings.** Prepare a summary, assign a follow-up, or export a PDF, Excel, or Word report.
 
-The [browser demo](https://openbrand.neshtat.ru/?section=reports) uses fictional data and runs without an account, API, or database. Choose a company and a period, then open a post. The app and demo use Russian labels. The English guide includes those labels alongside their translations.
+The [browser demo](https://openbrand.neshtat.ru/en/?section=reports) uses fictional data and runs without an account, API, or database. Choose a company and a period, then open a post. The desktop app uses Russian labels. This guide includes those labels alongside their translations.
 
 ## Quick start
 
