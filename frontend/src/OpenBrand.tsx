@@ -10,6 +10,7 @@ import ProjectFeed from "./ProjectFeed";
 import {SourceCandidates,SourceReview} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
 import RiskDesk from "./RiskDesk";
+import VoiceDesk from "./VoiceDesk";
 import Notifications from "./Notifications";
 import CompanyProfile from "./CompanyProfile";
 import ProjectFolder from "./ProjectFolder";
@@ -773,6 +774,9 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
               {canConfigure&&[2,5,6].includes(tab)&&<RulePreview key={project?.id??"new"} api={api} config={config}/>}
               {[4, 6].includes(tab) && sourceEditor}
               {[6, 13].includes(tab) && settings}
+              {tab===9&&project&&<VoiceDesk key={`${project.id}:${project.version}`} project={project.id} version={project.version}
+                others={list.filter(p=>p.id!==project.id).map(({id,subject})=>({id,subject}))} api={api} draft={config.competitors||[]}
+                add={canEditProject?name=>change({competitors:[...(config.competitors||[]),name]}):undefined}/>}
               {tab===9&&project&&<section className="ob-card competitor-editor">
                 <h2>Список для мониторинга</h2>
                 {canEditProject?<>{field("competitors")}
