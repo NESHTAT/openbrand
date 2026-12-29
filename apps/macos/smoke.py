@@ -20,7 +20,11 @@ if desktop:
     cmd = [python, "-I", "-B", resources / "start.py", "--desktop-pipe"]
 with tempfile.TemporaryDirectory(prefix="OpenBrand test " if desktop else "ob") as tmp:
     data = Path(tmp)
-    env = {"OPENBRAND_DATA_DIR":tmp, "HOME":tmp, "PATH":"/usr/bin:/bin", "LANG":"en_US.UTF-8"}
+    if sys.platform == "darwin":
+        data /= "Проверка длинного пути профиля OpenBrand на русском языке"
+        data.mkdir(mode=0o700)
+        assert len(os.fsencode(data / "native-db/.s.PGSQL.5432")) >= 104
+    env = {"OPENBRAND_DATA_DIR":str(data), "HOME":str(data), "PATH":"/usr/bin:/bin", "LANG":"en_US.UTF-8"}
     if os.name == "nt":
         env.update(SystemRoot=os.environ["SystemRoot"], TEMP=tmp, TMP=tmp, USERPROFILE=tmp,
                    PATH=str(Path(os.environ["SystemRoot"]) / "System32"))
@@ -50,6 +54,24 @@ with tempfile.TemporaryDirectory(prefix="OpenBrand test " if desktop else "ob") 
                                   headers={"Content-Type": "application/json", "Origin": base})
                 with urlopen(request, timeout=5) as response:
                     assert response.status == 200 and response.headers.get("Set-Cookie")
+                    headers = {"Cookie": response.headers["Set-Cookie"].split(";", 1)[0],
+                               "Content-Type": "application/json", "Origin": base}
+
+                def api(path, payload=None):
+                    request = Request(base + "/api/v1/" + path, headers=headers,
+                                      data=json.dumps(payload).encode() if payload else None)
+                    with urlopen(request, timeout=15) as result:
+                        return json.load(result)
+
+                headers["X-CSRF-Token"] = api("auth/me")["csrf"]
+                projects = "openbrand/projects"
+                if not attempt:
+                    project_id = api(projects, {"subject": "Вектор 42"})["id"]
+                    sample = json.dumps([{"body": "Вектор 42: жалобы на задержку"}, {"body": "Другой магазин"}])
+                    api(f"{projects}/{project_id}", {"action": "import", "version": 1, "data": sample})
+                project = api(f"{projects}/{project_id}")
+                assert project["config"]["subject"] == "Вектор 42"
+                assert project["totals"]["mentions"] == project["totals"]["negative"] == 1
                 if attempt:
                     assert login.st_ino == original
                 else:
