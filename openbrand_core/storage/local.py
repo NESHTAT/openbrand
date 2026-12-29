@@ -7,6 +7,7 @@ import secrets
 import socket
 import subprocess
 import sys
+import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -76,11 +77,29 @@ def server_url(data):
         with desktop_server(data) as url:
             yield url
         return
-    server = pgserver.get_server(data)
+    data = data.resolve()
+    # Darwin's sockaddr_un.sun_path has 104 bytes including the trailing NUL.
+    # pgserver's default fallback can be under the same long home directory.
+    runtime = None
+    if sys.platform == "darwin" and len(os.fsencode(data / ".s.PGSQL.5432")) >= 104:
+        # Only the socket goes here. Keep the existing database and pgserver lock.
+        runtime = Path(tempfile.mkdtemp(prefix="ob-", dir="/tmp"))
+
+        class ShortSocketServer(pgserver.PostgresServer):
+            runtime_path = runtime
+
     try:
-        yield server.get_uri().replace("postgresql:", "postgresql+psycopg:")
+        server = ShortSocketServer(data) if runtime else pgserver.get_server(data)
+        try:
+            yield server.get_uri().replace("postgresql:", "postgresql+psycopg:")
+        finally:
+            server.cleanup()
     finally:
-        server.cleanup()
+        if runtime:
+            # A second local process may still be using the same server.
+            for directory in [*runtime.iterdir(), runtime]:
+                if directory.is_dir() and not any(directory.iterdir()):
+                    directory.rmdir()
 
 
 @contextmanager
