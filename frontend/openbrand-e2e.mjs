@@ -285,7 +285,8 @@ try {
   await expect(page.getByRole("button",{name:"Запустить мониторинг"})).toHaveCount(0);
   await narrow();
   await expect(page.locator(".ob-toast")).toHaveCount(0);
-  await page.locator("input[type=file]").setInputFiles(file);
+  await expect(page.locator("input[type=file]")).toHaveValue(/news\.json$/);
+  await expect(page.getByRole("button",{name:"Импортировать"})).toBeEnabled();
   const [imported] = await Promise.all([
     page.waitForResponse(
       (r) =>
@@ -295,6 +296,8 @@ try {
     click("Импортировать"),
   ]);
   expect(await imported.json()).toMatchObject({ result: { relevant: 1 } });
+  await expect(page.getByRole("button",{name:"Импортировать"})).toHaveCount(0);
+  await expect(page.locator("input[type=file]")).toHaveValue("");
   await expect(page.locator(".ob-toast")).toContainText("Тестовая мастерская запуск");
   await page.getByRole("button",{name:"Открыть в ленте"}).click();
   await expect(page.locator(".ob-toast")).toHaveCount(0);
@@ -313,6 +316,7 @@ try {
   await expect(page.locator(".run-history li").first()).toContainText("Сбор · v1");
   await expect(page.locator(".run-history li").last()).toContainText("Проба · v1");
   await click("Отчёты");
+  await expect(page.locator(".insight-desk .ob-stats a").first()).toContainText("1");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByText(/Скачать отчёт/).click(),
