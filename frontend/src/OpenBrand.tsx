@@ -268,7 +268,11 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
     params.set("project",String(project.id));
     navigate({pathname:loc.pathname,search:`?${params}`},{replace:true});
   },[scoped,project,requested,busy,loc.pathname,loc.search,navigate]);
-  async function open(id: number, next = 1) {
+  function clearFile(){
+    setFile(null);
+    if(fileInput.current)fileInput.current.value="";
+  }
+  async function open(id: number, next = 1, keepTrialFile = false) {
     const data = await api(`${base}/${id}?preview=false`);
     sessionStorage.setItem(storageKey,String(id));
     setProject(data);
@@ -276,8 +280,8 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
     setReport(null);
     setAnswer("");
     setQuestion("");
-    setFile(null);
-    if(fileInput.current)fileInput.current.value="";
+    if(!keepTrialFile||project?.id!==data.id||project?.version!==data.version||
+      !writable||!["owner","operator"].includes(data.access))clearFile();
     setChoices([]);
     if(next>=0)go(next);
   }
@@ -288,7 +292,10 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
         version: project?.version,
         ...extra,
       });
-      if(action==="import"||action==="delete")void cache.invalidateQueries({queryKey:["notifications",user.id]});
+      if(action==="import"||action==="delete"){
+        clearFile();
+        void cache.invalidateQueries({queryKey:["notifications",user.id]});
+      }
       if (action === "ask") {
         setAnswer(result.answer);
         return;
@@ -300,7 +307,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
         setReport(null);
         setChoices([]);
         go(0);
-      } else await open(project!.id, next);
+      } else await open(project!.id, next, action==="test");
       await refresh();
     });
   }

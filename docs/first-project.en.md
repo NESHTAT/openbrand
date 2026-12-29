@@ -14,6 +14,8 @@ After [installation and sign-in](guide.en.md#quick-start), select **Новый �
 
 Replace the fictional name with your own subject when you create a real project. To explore the interface without connecting sources, open the [demo report](https://openbrand.neshtat.ru/en/?section=reports) with fictional data.
 
+To try a local file instead of an online source, choose `file` and select a JSON file such as `[{"body":"Вектор 42 доставка без задержек"}]`. Select **Тестовый сбор** (Run trial), review the result, then select **Импортировать** (Import). A trial alone adds nothing to the feed. The file stays selected after the trial in the same project version.
+
 ## 2. Check what changed
 
 Open **Аналитика → Репутационные риски** (Analytics → Reputation risks). Select two runs in turn and check the number of negative posts against the total. For example, 5 out of 20 and 10 out of 40 both equal 25%. The complaint count doubled, but its share stayed the same.
