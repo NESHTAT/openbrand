@@ -11,6 +11,7 @@ import {SourceCandidates,SourceReview} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
 import RiskDesk from "./RiskDesk";
 import VoiceDesk from "./VoiceDesk";
+import Briefing,{Answer,type Reply} from "./Briefing";
 import Notifications from "./Notifications";
 import CompanyProfile from "./CompanyProfile";
 import ProjectFolder from "./ProjectFolder";
@@ -218,7 +219,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [choices, setChoices] = useState<Row[]>([]),
-    [answer, setAnswer] = useState("");
+    [answer, setAnswer] = useState<Reply|null>(null);
   const [file, setFile] = useState<{name:string;data:string}|null>(null),
     [question, setQuestion] = useState("");
   const fileInput=useRef<HTMLInputElement>(null);
@@ -278,7 +279,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
     setProject(data);
     setConfig(data.config);
     setReport(null);
-    setAnswer("");
+    setAnswer(null);
     setQuestion("");
     if(!keepTrialFile||project?.id!==data.id||project?.version!==data.version||
       !writable||!["owner","operator"].includes(data.access))clearFile();
@@ -297,7 +298,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
         void cache.invalidateQueries({queryKey:["notifications",user.id]});
       }
       if (action === "ask") {
-        setAnswer(result.answer);
+        setAnswer(result);
         return;
       }
       if (action === "delete") {
@@ -503,7 +504,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const result = latest?.result;
   function createProject(){
     sessionStorage.removeItem(storageKey);
-    setProject(null);setConfig(empty);setFile(null);setChoices([]);setReport(null);setAnswer("");setQuestion("");go(2);
+    setProject(null);setConfig(empty);setFile(null);setChoices([]);setReport(null);setAnswer(null);setQuestion("");go(2);
   }
   const notifications=<Notifications api={api} uid={user.id} openFeed={id=>{
     const url=`/mentions?alerts=true&project=${id}`;
@@ -1007,15 +1008,16 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
               ))}
             </div>
           )}
+          {tab===10&&project&&<Briefing key={`${project.id}:${project.version}`} path={path} version={project.version} api={api}/>}
           {tab === 10 && (
-            <section className="ob-card analyst-desk">
+            <section className="ob-card analyst-desk risk-desk">
               <h2>{corporate?"Тональность публикаций":"Локальная сводка по правилам"}</h2>
               {!canEditProject?<p>Запрос сводки доступен владельцу проекта с правом редактирования.</p>:<>
                 {corporate?<label>Вопрос
-                  <textarea rows={3} maxLength={500} value={question}
-                    onChange={e=>{setQuestion(e.target.value);setAnswer("");setError("")}}/>
+                  <textarea disabled={busy} rows={3} maxLength={500} value={question}
+                    onChange={e=>{setQuestion(e.target.value);setAnswer(null);setError("")}}/>
                 </label>:<label>Задача
-                  <select value={question} onChange={e=>{setQuestion(e.target.value);setAnswer("");setError("")}}>
+                  <select disabled={busy} value={question} onChange={e=>{setQuestion(e.target.value);setAnswer(null);setError("")}}>
                     <option value="">Тональность публикаций</option>
                     <option>Риски</option>
                     <option>Качество мониторинга</option>
@@ -1023,10 +1025,10 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
                   </select>
                 </label>}
                 <p>{corporate?"Вопрос и статистика тональности текущей версии будут отправлены корпоративному AI.":"Анализ выполняется локально, без отправки данных внешнему AI."}</p>
-                <button className="ob-primary" onClick={()=>{setAnswer("");command("ask",{data:question})}}>
+                <button disabled={busy} className="ob-primary" onClick={()=>{setAnswer(null);command("ask",{data:question})}}>
                   <Sparkles size={16} aria-hidden="true"/> Получить сводку
                 </button>
-                <div role="status">{answer&&<p>{answer}</p>}</div>
+                <div role="status">{answer&&<Answer reply={answer}/>}</div>
               </>}
             </section>
           )}

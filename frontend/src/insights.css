@@ -16,6 +16,13 @@
 }
 .shell .insight-desk .risk-runs button[aria-pressed=true]{color:var(--app-accent);border-color:currentColor;background:var(--app-active)}
 .risk-runs time{font:12px var(--mono);white-space:normal}
+.briefing h3{margin:24px 0 8px;font-size:17px}
+.briefing .risk-runs{max-width:320px}
+.brief-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));column-gap:24px}
+.brief-risk{margin-bottom:20px}
+.briefing .risk-runs button,.briefing .risk-title button{transition-property:border-color,box-shadow}
+.risk-desk blockquote footer{display:block;margin-top:8px;font:12px/1.6 var(--mono);color:var(--fg)}
+.risk-desk summary:focus-visible{outline:var(--ob-focus);outline-offset:2px}
 .risk-runs b{font:550 23px/1.1 var(--ob-sans);font-variant-numeric:tabular-nums}
 .risk-runs span{position:absolute;bottom:0;left:0;height:3px;background:var(--app-accent)}
 .shell .insight-desk>.ob-card:not(.feed-panel) {

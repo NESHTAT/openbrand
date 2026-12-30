@@ -62,6 +62,16 @@ Open **Конкуренты** (Competitors) and select up to four other projects
 - **Динамика (Daily activity).** A dash means no data. Shares require scheduled runs in every project and at least one online mention overall. Use comparable sources and intervals. Share of voice measures your sample, not audience reach or market share.
 - **Возможные конкуренты (Potential competitors).** Expand a name to check direct comparisons on at least two sites. The owner can add a name to the draft list. Saving creates a new strategy version and pauses monitoring.
 
+## What changed this week
+
+Open **AI-аналитик → Что изменилось** (AI analyst → What changed). Choose **Вчера** (yesterday) or **7 дней** (seven days). The briefing compares online mentions collected during complete UTC days under the current project version. Gaps disable comparisons. Select **Обновить сводку** to refresh.
+
+Expand a complaint topic or story to check excerpts and follow available links. “New in this period” means no similar text was found in the previous comparable period. Topic analysis requires at least eight posts, including three negative ones.
+
+The latest risk check compares two pairs of collections within 24 hours independently of the selected period. Verify signals, especially when posts repeat each other.
+
+**Получить сводку** (Get summary) for sentiment covers the entire current version, including imports. In corporate mode the configured provider receives the question and aggregate counts. Its answer references statistics rows. OpenBrand selects matching examples locally; the model does not read them.
+
 ## Investigate a signal
 
 [![Mentions and source links in the fictional Vector 42 project](../frontend/public/site/mentions-1440-dark.png)](../frontend/public/site/mentions-1440-dark.png)

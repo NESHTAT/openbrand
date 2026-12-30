@@ -331,8 +331,37 @@ try {
     expect(await document.failure()).toBeNull();
   }
   await click("AI-аналитик");
+  const briefing=page.locator(".briefing");
+  await expect(briefing).toContainText("нет плановых сборов");
+  const sample={fingerprint:"a".repeat(64),link:"javascript:void(0)",excerpt:"Задержка доставки на два часа"};
+  await page.route("**/briefing?days=7",route=>route.fulfill({json:{
+    version:1,start:"2026-03-01T00:00:00Z",end:"2026-03-08T00:00:00Z",
+    current:{total:12,negative:5,coverage:"complete"},change:{total:4,negative:3},
+    issues:[{label:"доставка",current:{negative:5},examples:[sample]}],
+    stories:[{terms:["доставка","задержка"],mentions:5,hosts:2,novelty:"new_in_window",examples:[sample]}],
+    story_status:"evaluated",screening:{created:"2026-03-08T03:00:00Z",assessment:{status:"evaluated",
+      items:[{level:"escalate",previous:{negative:1},recent:{negative:5},actions:["Проверьте даты"],examples:[sample]}]}}
+  }}),{times:1});
+  await briefing.getByRole("button",{name:"7 дней"}).press("Enter");
+  await expect(briefing).toContainText("Передать на проверку");
+  await briefing.locator(".brief-topics summary").first().press("Enter");
+  await expect(briefing.locator(".brief-topics details").first().getByText(sample.excerpt)).toBeVisible();
+  await expect(briefing.locator("a")).toHaveCount(0);
+  await trigger.click();
+  await quick.getByRole("menuitemradio",{name:"Как в системе"}).click();
+  for(const [width,colorScheme,reducedMotion] of [[320,"dark","reduce"],[375,"light","no-preference"],[1440,"dark","no-preference"]]){
+    await page.emulateMedia({colorScheme,reducedMotion});
+    await page.setViewportSize({width,height:800});
+    await expect(page.locator("html")).toHaveAttribute("data-theme",colorScheme);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    if(process.env.OB_BRIEF_SHOTS)await briefing.screenshot({animations:"disabled",path:`${process.env.OB_BRIEF_SHOTS}/${width}.png`});
+  }
+  await page.setViewportSize(desktop);
+  await page.getByLabel("Сменить тему").click();
   await click("Получить сводку");
   await expect(page.locator(".analyst-desk [role=status]")).toContainText("Импорт — 1");
+  await page.locator(".analyst-desk summary").press("Enter");
+  await expect(page.locator(".analyst-desk blockquote")).toContainText("Тестовая мастерская запуск");
   await click("Конкуренты");
   const voice=page.locator(".voice-desk");
   await expect(voice).toContainText("В выборке нет подходящих сравнений");

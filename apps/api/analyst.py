@@ -147,6 +147,19 @@ def interpret(request):
     return intent, days, phrase, text
 
 
+def tone_samples(db, project):
+    """Keep the original excerpts and URLs local, including for corporate answers."""
+    return rows(
+        db,
+        """select distinct on (item->>'sentiment',item->>'source'='file:import')
+                  item->>'sentiment' as tone,item->>'source'='file:import' as imported,
+                  fingerprint,created,left(item->>'body',240) as excerpt,item->>'link' as link
+           from ob_mentions where project=:pid and version=:v
+           order by item->>'sentiment',item->>'source'='file:import',created desc,fingerprint desc""",
+        pid=project["id"], v=project["version"],
+    )
+
+
 def summary(db, project):
     counts = rows(
         db,
@@ -163,7 +176,8 @@ def summary(db, project):
         if group:
             detail = ", ".join(f"{label}: {group.get(tone, 0)}" for tone, label in labels.items())
             lines.append(f"{title} — {sum(group.values())} ({detail}).")
-    return {"answer": " ".join(lines) or "В текущей версии проекта пока нет публикаций.", "metrics": stats}
+    return {"answer": " ".join(lines) or "В текущей версии проекта пока нет публикаций.",
+            "metrics": stats, "examples": tone_samples(db, project)}
 
 
 def mentions(db, project, days, phrase, sentiment, yesterday):

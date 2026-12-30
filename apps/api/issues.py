@@ -136,8 +136,9 @@ def analyze(posts, start, config, current, previous):
     return findings
 
 
-def issues(db, project, days):
-    periods = compare(db, [project], days)
+def issues(db, project, days, *, periods=None):
+    if periods is None:
+        periods = compare(db, [project], days)
     start, end = periods["start"], periods["end"]
     item = periods["items"][0]
     current, previous = item["current"], item["previous"]

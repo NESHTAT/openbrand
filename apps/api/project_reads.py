@@ -10,10 +10,11 @@ from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import text
 from starlette.background import BackgroundTask
 
+from .comparison import compare
 from .competitive import competitive_report
 from .connection_map import connections
 from .core import audit, rows, sql
-from .discoveries import discoveries
+from .discoveries import discoveries, inspect_periods
 from .early_warning import recent_warnings
 from .expansion import expansion
 from .issues import issues
@@ -180,6 +181,27 @@ def register_reads(router, User, DB, project, limit):
             .scalars()
             .all()
         )
+
+    @router.get("/openbrand/projects/{pid}/briefing")
+    def briefing(pid: int, u: User, db: DB, days: int = 1):
+        if days not in (1, 7):
+            raise HTTPException(422, "Выберите сутки или семь дней")
+        limit(f"ob:briefing:{u['id']}", 10, 60)
+        p = project(db, u, pid)
+        periods = compare(db, [p], days)
+        item = periods["items"][0]
+        findings = inspect_periods(db, p, periods["end"], days, item)
+        topics = issues(db, p, days, periods=periods)
+        if "archive_changed" in (topics["status"], findings["status"]):
+            raise HTTPException(409, "Архив изменился. Обновите сводку.")
+        return {
+            "version": p["version"], "start": periods["start"], "end": periods["end"],
+            "current": item["current"], "change": item["change"],
+            "stories": findings["stories"][:3], "story_status": findings["status"],
+            "issues": topics["items"][:3], "issue_status": topics["status"],
+            # The last screening has its own timestamp, independent of the closed period.
+            "screening": recent_warnings(db, p)["latest"],
+        }
 
     @router.get("/openbrand/projects/{pid}/digests")
     def digests(pid: int, u: User, db: DB, period: Literal["day", "week"] = "day"):
