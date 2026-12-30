@@ -308,6 +308,7 @@ try {
   await narrow();
   await page.locator(".feed-panel summary").first().press("Enter");
   await expect(page.locator(".feed-panel details").first()).toHaveAttribute("open","");
+  await expect(page.locator(".feed-panel .rating")).toHaveCount(0);
   await narrow();
   await page.getByRole("button",{name:"Создать инцидент",exact:true}).press("Enter");
   await expect(page.getByLabel("Название инцидента")).toBeFocused();
@@ -589,6 +590,68 @@ try {
   await expect(page.getByText(/Мониторинг включён/)).toBeVisible();
   await click("Приостановить");
   await expect(page.getByText(/На паузе/)).toBeVisible();
+  const project=process.argv[4];
+  if(project){
+    const review=await browser.newPage({viewport:{width:1440,height:940}});
+    // Keep unrelated fixture projects' notifications out of the review scenario.
+    await review.route("**/api/v1/openbrand/notifications",route=>route.fulfill({json:[]}));
+    await review.context().addCookies([{name:process.argv[3],value:"test1",url}]);
+    await review.goto(`${url}/mentions?project=${project}`);
+    const posts=review.locator(".feed-panel .ob-item");
+    await expect(posts).toHaveCount(5);
+    async function rate(text,label,pressed=true){
+      const button=posts.filter({hasText:text}).getByRole("button",{name:label,exact:true});
+      await button.press("Enter");
+      await expect(button).toHaveAttribute("aria-pressed",String(pressed));
+    }
+    await rate("открытие питомника","По теме");
+    await rate("посадка деревьев","По теме");
+    await rate("кинотеатр сеанс","Не по теме");
+    await rate("кинотеатр билеты","Не по теме");
+    await rate("кинотеатр афиша","По теме");
+    await rate("кинотеатр афиша","По теме",false);
+    await review.getByLabel("Оценка публикаций").selectOption("unreviewed");
+    await expect(posts).toHaveCount(1);
+    await expect(posts).toContainText("кинотеатр афиша");
+    if(process.env.OB_QUALITY_SHOTS)await review.locator(".feed-panel").screenshot({path:`${process.env.OB_QUALITY_SHOTS}/feed.png`,animations:"disabled"});
+    await review.getByRole("link",{name:"Качество мониторинга"}).click();
+    const quality=review.locator(".quality-desk");
+    await quality.locator("summary").filter({hasText:"кинотеатр"}).press("Enter");
+    await expect(quality).toContainText("кинотеатр афиша");
+    await quality.locator("summary").filter({hasText:"Листва"}).press("Enter");
+    await expect(quality).toContainText("Принято: 5");
+    await expect(quality).toContainText("По теме: 2 из 4");
+    const exclusions=review.getByRole("textbox",{name:"Исключения",exact:true});
+    await exclusions.fill("старая фраза");
+    await quality.getByRole("button",{name:/в черновик/}).click();
+    await expect(exclusions).toHaveValue("старая фраза\nкинотеатр");
+    await expect(quality.getByRole("button",{name:"В исключениях"})).toBeDisabled();
+    const stored=await (await review.request.get(`${url}/api/v1/openbrand/projects/${project}`)).json();
+    expect(stored.version).toBe(1);
+    expect(stored.config.exclude).toEqual([]);
+    for(const [width,colorScheme,reducedMotion] of [[1440,"light","no-preference"],[375,"light","reduce"],[320,"dark","reduce"]]){
+      await review.emulateMedia({colorScheme,reducedMotion});
+      await review.setViewportSize({width,height:900});
+      await expect(review.locator("html")).toHaveAttribute("data-theme",colorScheme);
+      expect(await review.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if(process.env.OB_QUALITY_SHOTS)await quality.screenshot({path:`${process.env.OB_QUALITY_SHOTS}/${width}.png`,animations:"disabled"});
+    }
+    await quality.getByRole("link",{name:/за всю версию/}).click();
+    await expect(posts).toHaveCount(1);
+    await expect(posts).toContainText("кинотеатр афиша");
+    await review.goBack();
+    await expect(exclusions).toHaveValue("старая фраза\nкинотеатр");
+    await review.locator(".rule-preview summary").press("Enter");
+    await review.getByLabel("Текст публикации").fill("Листва кинотеатр расписание");
+    await review.getByRole("button",{name:"Проверить текст"}).click();
+    await expect(review.locator(".rule-result")).toContainText("Сработало исключение");
+    await review.getByRole("button",{name:"Сохранить версию и приостановить"}).click();
+    await expect(review.locator(".monitor-status")).toContainText("Версия 2");
+    await review.goto(`${url}/mentions?project=${project}`);
+    await expect(posts).toHaveCount(5);
+    await expect(review.locator(".rating")).toHaveCount(0);
+    await review.close();
+  }
 } finally {
   await browser.close();
 }

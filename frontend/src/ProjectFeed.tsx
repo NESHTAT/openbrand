@@ -1,12 +1,14 @@
 import {useInfiniteQuery} from "@tanstack/react-query";
+import {useState} from "react";
+import {choices,Rating,type Feedback} from "./QualityDesk";
 import {Link,useSearchParams} from "react-router-dom";
 import {overviewParams} from "./Overview";
 import {CreateIncident,incidentUrl,type Access} from "./Incidents";
 import {ArrowLeft, BellRing, ChevronDown, Inbox, X} from "lucide-react";
 
 type Post = {
-  created:string; fingerprint:string;incident:number|null;
-  item:{version:number;sentiment:string;alert:boolean;body:string;link:string;method:string;
+  created:string; fingerprint:string;incident:number|null;feedback:Feedback|null;
+  item:{source:string;version:number;sentiment:string;alert:boolean;body:string;link:string;method:string;
     identity:string[];context:string[];evidence:string[];events:string[];categories:string[];
     regions:string[];competitors:string[]};
 };
@@ -19,11 +21,17 @@ export default function ProjectFeed({path,tab,api,version,access}:{
   path:string;tab:number;api:(path:string)=>Promise<Page>;version:number;access:Access;
 }){
   const [filters,setFilters]=useSearchParams();
+  const [notice,setNotice]=useState("");
+  const relevance=filters.get("relevance")??"";
+  const index=filters.get("query_index");
   const back=overviewParams(filters);
   if(filters.has("project"))back.set("project",filters.get("project")!);
   const query=new URLSearchParams();
   if(tab===3){
     for(const [k,v] of filters)if(Object.hasOwn(filterNames,k))query.set(k==="status"?"fresh":k,k==="status"?"true":v);
+    if(Object.hasOwn(choices,relevance))query.set("relevance",relevance);
+    if(index!==null&&/^(?:[0-9]|[1-5][0-9])$/.test(index))query.set("query_index",index);
+    if(query.has("relevance")||query.has("query_index"))query.set("version",filters.get("version")||String(version));
   }else query.set(tab===8?"events":"competitors","true");
   const term=query.get("q")?.trim();
   // The feed searches for a literal substring, including punctuation.
@@ -44,6 +52,15 @@ export default function ProjectFeed({path,tab,api,version,access}:{
     {tab===3&&<Link className="overview-back" to={back.size?`/dashboard?${back}`:"/dashboard"}><ArrowLeft size={16} aria-hidden="true"/> Вернуться к обзору</Link>}
     <div className="ob-line"><h2>Публикации</h2>
       {items.length>0&&<span className="loaded-count">Загружено: {items.length}</span>}
+      {tab===3&&<select aria-label="Оценка публикаций" value={relevance} onChange={event=>{
+        const value=event.target.value;
+        if(value){filters.set("relevance",value);filters.set("version",String(version))}
+        else{filters.delete("relevance");if(!filters.has("query_index"))filters.delete("version")}
+        setNotice("");setFilters(filters);
+      }}>
+        <option value="">Любая оценка</option>
+        {Object.entries(choices).map(([v,name])=><option key={v} value={v}>{name}</option>)}
+      </select>}
       {tab===3&&<select aria-label="Тональность" value={filters.get("sentiment")?.toLowerCase()||""}
         onChange={event=>{
           const value=event.target.value;
@@ -54,6 +71,14 @@ export default function ProjectFeed({path,tab,api,version,access}:{
         {Object.entries(tones).map(([v,t])=><option key={v} value={v}>{t}</option>)}
       </select>}
     </div>
+    {tab===3&&<div className="quality-note">
+      <Link to={`/queries?project=${access.project}`}>Качество мониторинга</Link>
+      {query.has("version")&&<span>Сетевые публикации · версия {query.get("version")}</span>}
+      {query.has("query_index")&&<button onClick={()=>{
+        filters.delete("query_index");if(!relevance)filters.delete("version");setFilters(filters);
+      }}>Запрос №{Number(index)+1} <X size={14} aria-label="Убрать фильтр"/></button>}
+      <span role="status">{notice}</span>
+    </div>}
     {tab===8&&<p className="event-note">Здесь собраны публикации с метками событий. Метка не означает, что инцидент подтверждён.</p>}
     {tab===3&&Array.from(filters).filter(([k])=>k!=="sentiment"&&Object.hasOwn(filterNames,k)).map(([k,v])=>{
       const hideValue=v==="true"&&["alerts","events","status"].includes(k);
@@ -66,9 +91,9 @@ export default function ProjectFeed({path,tab,api,version,access}:{
     {!items.length&&feed.isSuccess&&<div className="empty-feed">
       <Inbox size={32} strokeWidth={1.4} aria-hidden="true"/>
       <p>{tab===8?"Публикаций с метками событий пока нет.":query.size?"Нет публикаций по этим условиям.":"В проекте ещё нет публикаций."}</p>
-      {tab===3&&query.size>0&&<button onClick={()=>setFilters(filters.has("project")?{project:filters.get("project")!}:{})}>Показать все публикации</button>}
+      {tab===3&&query.size>0&&<button onClick={()=>{setNotice("");setFilters(filters.has("project")?{project:filters.get("project")!}:{})}}>Показать все публикации</button>}
     </div>}
-    {items.map(({created,item,fingerprint,incident})=><article key={fingerprint} className="ob-item">
+    {items.map(({created,item,fingerprint,incident,feedback})=><article key={fingerprint} className="ob-item">
       <div className="post-meta post-byline">
         <span className={"tone "+item.sentiment}>{tones[item.sentiment]||item.sentiment}</span>
         <time dateTime={created}>{new Date(created).toLocaleString("ru")}</time>
@@ -91,6 +116,9 @@ export default function ProjectFeed({path,tab,api,version,access}:{
         </details>
         {/^https?:\/\//i.test(item.link)?<a href={item.link} target="_blank" rel="noopener noreferrer">Источник</a>:<span>Импорт файла</span>}
       </div>
+      {tab===3&&item.version===version&&item.source?.startsWith("https://")&&
+        <Rating api={access.api} project={access.project} version={version} fingerprint={fingerprint}
+          feedback={feedback} owner={access.owner} onSaved={setNotice}/>}
       {incident?<Link className="overview-back" to={incidentUrl(access.project,incident)}>Открыть инцидент №{incident}</Link>:
         access.write&&item.version===version&&<CreateIncident a={access} fingerprint={fingerprint} text={item.body}/>}
     </article>)}

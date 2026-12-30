@@ -4911,6 +4911,7 @@ class Platform(unittest.TestCase):
     def test_browser(self):
         import uvicorn
 
+        from apps.api.openbrand_runs import CURRENT, collect
         from native import mount_frontend
 
         mount_frontend(self.main.app)
@@ -4927,10 +4928,19 @@ class Platform(unittest.TestCase):
                 patch(
                     "openbrand_core.collectors.openbrand.fetch_feed",
                     return_value=json.dumps([{"body": "Второй проект запуск"}]),
-                ),
+                ) as fetch,
             ):
+                sample = self.post(BASE, subject="Листва", mode="Manual", queries=["Листва"], notify="off",
+                    sources=[{"kind":"search","approved":True,"url":"https://synthetic.example/?q={q}"}])
+                fetch.return_value = json.dumps([{"body": "Листва " + text} for text in (
+                    "открытие питомника", "посадка деревьев", "кинотеатр сеанс",
+                    "кинотеатр билеты", "кинотеатр афиша",
+                )])
+                with self.engine.begin() as db:
+                    collect(db, sql(db, CURRENT + " where p.id=:id", id=sample["id"]).mappings().one())
+                fetch.return_value = json.dumps([{"body": "Второй проект запуск"}])
                 subprocess.run(
-                    ["node", "openbrand-e2e.mjs", str(sock.getsockname()[1]), self.main.COOKIE],
+                    ["node", "openbrand-e2e.mjs", str(sock.getsockname()[1]), self.main.COOKIE, str(sample["id"])],
                     cwd="frontend",
                     timeout=60,
                     check=True,

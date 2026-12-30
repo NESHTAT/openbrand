@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import "./openbrand.css";
 import ProjectFeed from "./ProjectFeed";
+import QualityDesk from "./QualityDesk";
 import Incidents,{IncidentNotice} from "./Incidents";
 import {SourceCandidates,SourceReview} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
@@ -207,7 +208,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const cache=useQueryClient();
   const tab=paths.indexOf(loc.pathname);
   const storageKey=`openbrand:project:${user.id}`;
-  const scoped=tab===1||tab===3||tab===8;
+  const scoped=tab===1||tab===3||tab===5||tab===8;
   const requested=scoped?new URLSearchParams(loc.search).get("project"):null;
   function go(next:number){navigate(paths[next]);setError("")}
   const [list, setList] = useState<Row[]>([]),
@@ -330,6 +331,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
       {labels[k]}
       <textarea
         rows={k === "queries" ? 6 : 2}
+        readOnly={!canConfigure}
         placeholder={k==="goals"?"Например, отслеживать отзывы о продукте":undefined}
         value={(config[k] || []).join("\n")}
         onChange={(e) => change({ [k]: e.target.value.split("\n") })}
@@ -612,7 +614,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
           {overview(project)}
         </>}
       <div className="ob ob-main">
-        <fieldset disabled={busy||(edit&&tab!==9&&!canConfigure)} className={[2,4,5,6,12,13].includes(tab)?"monitor-setup":[7,9,10,11].includes(tab)?"insight-desk":undefined}>
+        <fieldset disabled={busy||(edit&&tab!==9&&tab!==5&&!canConfigure)} className={[2,4,5,6,12,13].includes(tab)?"monitor-setup":[7,9,10,11].includes(tab)?"insight-desk":undefined}>
           {edit&&tab!==9&&!canConfigure&&<p className="setup-help">Только просмотр. Настройки меняет владелец проекта.</p>}
           {[2,6,12].includes(tab)&&canConfigure&&
             <div className="setup-path" role="group" aria-label="Этапы мониторинга">
@@ -775,11 +777,18 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
                   </div>
                 </>
               )}
+              {tab===5&&project&&<QualityDesk api={api} key={`${project.id}:${project.version}`}
+                project={project.id} version={project.version} draft={config.exclude??[]}
+                add={canEditProject?term=>change({exclude:[...(config.exclude??[]),term]}):undefined}/>}
               {[5, 6].includes(tab) && (
                 <section className="ob-card query-editor">
                   <h2>Условия отбора <small>{(config.queries||[]).filter((q:string)=>q.trim()).length} / 60</small></h2>
                   <p className="setup-help">Один запрос на строку, до 180 символов. В тексте должны встретиться все слова хотя бы одного запроса. Пустые строки не учитываются.</p>
                   {field("queries")}
+                  {tab===5&&<>
+                    {field("exclude")}
+                    <p className="setup-help">По одному исключению в строке. Перед сохранением проверьте правило на примере текста. Новая версия приостановит мониторинг.</p>
+                  </>}
                 </section>
               )}
               {canConfigure&&[2,5,6].includes(tab)&&<RulePreview key={project?.id??"new"} api={api} config={config}/>}
