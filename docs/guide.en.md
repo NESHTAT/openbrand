@@ -82,6 +82,14 @@ The latest risk check compares two pairs of collections within 24 hours independ
 
 Local rules v2 distinguish Russian phrases such as «из-за сбоев» (due to outages) and «без сбоев» (without outages). Check the context of dictionary-based labels. Existing assessments are not recalculated.
 
+## Reduce noise
+
+1. In Mentions, filter by **Без оценки** (Unreviewed). Project owners can mark posts **По теме** (Relevant) or **Не по теме** (Irrelevant). Select the same rating again to clear it. Ratings do not change sentiment or remove posts. Suggestions require at least two of each rating on online posts from the current version. Imports are excluded.
+2. Open **Поисковые запросы → Качество мониторинга** (Search queries → Monitoring quality). Expand a suggested word and check examples, especially unreviewed posts. For a nursery that shares its name with a cinema, for example, review the term “cinema”.
+3. Add a term to the draft and check **Исключения** (Exclusions). Use **Проверить правила на тексте** (Test rules on text) on a relevant and an irrelevant example. Saving creates a version and pauses monitoring without rewriting the archive. Run a trial before resuming.
+
+Suggestions are local. They stop above 500 reviewed posts and check up to 500 recent unreviewed posts. The relevant share uses only reviewed posts. Credit goes to the query that first retrieved a post; matching words alone do not count as retrieval. Query results cover up to 120 collections in the selected period. Recommendations use up to 20 recent online collections.
+
 ## Review an incident
 
 1. In Mentions, select **Создать инцидент** (Create incident) under a post from the current strategy version. Describe what to check, set the first response deadline and reminder in minutes. Owners can assign an eligible project operator. Operators can assign themselves. Readers have view-only access.

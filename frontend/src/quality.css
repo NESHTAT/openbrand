@@ -1,0 +1,30 @@
+.quality-desk,.rating,.quality-note{overflow-wrap:anywhere;line-height:1.55;font-size:14px}
+.quality-heading,.rating,.quality-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.quality-heading{justify-content:space-between}
+.shell .quality-desk .quality-heading :is(h2,h3){margin:0}
+.quality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:28px;margin:22px 0}
+.quality-grid section{min-width:0}
+.shell .quality-grid section>h3{margin:0;min-height:44px;display:flex;align-items:center}
+.quality-desk>h3{margin-top:24px}
+.quality-desk p,.rating span,.quality-note span{max-width:76ch;color:var(--app-muted)}
+.shell .quality-desk details{padding:0;border:0;border-radius:0;box-shadow:none;background:none;border-top:1px solid var(--app-rule)}
+.shell .quality-desk summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--fg);font-weight:550}
+.shell .quality-desk a,.shell .quality-desk summary:hover,.quality-desk [role=status]{color:var(--app-accent)}
+.shell .workspace .quality-desk blockquote a{display:inline;padding:0;min-height:0}
+.shell .workspace .quality-desk details> a{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 12px}
+.quality-desk blockquote{margin:12px 0;padding-inline-start:14px;border-left:2px solid var(--app-accent);max-width:72ch}
+.shell .workspace .ob :is(.rating,.quality-note,.quality-desk) button{
+  min-height:44px;max-width:100%;margin:0;padding:10px 14px;white-space:normal;
+  background:var(--surface);color:var(--fg);border:1px solid var(--app-rule);border-radius:var(--action-radius);
+  transition:background-color .15s,border-color .15s
+}
+.shell .workspace .ob :is(.rating,.quality-note,.quality-desk) button:is([aria-pressed=true],:hover:not(:disabled)){
+  color:var(--app-accent);background:var(--app-active);border-color:currentColor
+}
+.shell .workspace .ob .quality-desk details button{margin-bottom:16px}
+.shell .workspace .monitor-setup .quality-desk .quality-heading select{width:auto;max-width:100%;min-height:44px}
+.shell .workspace .quality-desk :is(a,button,summary,select):focus-visible{outline:var(--ob-focus);outline-offset:2px}
+.shell .workspace .query-editor label+label{margin-top:14px}
+.shell .workspace .query-editor label+label textarea{min-height:92px}
+.quality-note{margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){.shell .workspace .ob :is(.rating,.quality-note,.quality-desk) button{transition:none}}
