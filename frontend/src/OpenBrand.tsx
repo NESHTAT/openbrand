@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import "./openbrand.css";
 import ProjectFeed from "./ProjectFeed";
+import Incidents,{IncidentNotice} from "./Incidents";
 import {SourceCandidates,SourceReview} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
 import RiskDesk from "./RiskDesk";
@@ -206,7 +207,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const cache=useQueryClient();
   const tab=paths.indexOf(loc.pathname);
   const storageKey=`openbrand:project:${user.id}`;
-  const scoped=tab===1||tab===3;
+  const scoped=tab===1||tab===3||tab===8;
   const requested=scoped?new URLSearchParams(loc.search).get("project"):null;
   function go(next:number){navigate(paths[next]);setError("")}
   const [list, setList] = useState<Row[]>([]),
@@ -506,7 +507,8 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
     sessionStorage.removeItem(storageKey);
     setProject(null);setConfig(empty);setFile(null);setChoices([]);setReport(null);setAnswer(null);setQuestion("");go(2);
   }
-  const notifications=<Notifications api={api} uid={user.id} openFeed={id=>{
+  const access=project?{api,project:project.id,version:project.version,uid:user.id,owner:canEditProject,write:canRun}:null;
+  const notifications=<><IncidentNotice api={api} uid={user.id}/><Notifications api={api} uid={user.id} openFeed={id=>{
     const url=`/mentions?alerts=true&project=${id}`;
     const hasDraft=project?dirty:JSON.stringify(config)!==JSON.stringify(empty);
     if(busy||((hasDraft||file)&&id!==project?.id)){
@@ -518,7 +520,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
       void cache.invalidateQueries({queryKey:["feed",`${base}/${id}`]});
       navigate(url);
     });
-  }}/>;
+  }}/></>;
   const heading=<div className="section-heading" key={tab}>
     <SectionPlate path={paths[tab]}/>
     <div>
@@ -584,6 +586,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
             <button
               disabled={busy}
               onClick={() => run(async()=>{
+                if(tab===8)await cache.invalidateQueries({queryKey:["incidents",project.id]});
                 if(tab===3||tab===8)return cache.invalidateQueries({queryKey:["feed",path]});
                 if(tab===1){
                   // Refresh counts without replacing the strategy behind an unsaved draft.
@@ -840,7 +843,8 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
             <InsightMetrics stats={stats} projectId={project.id} analytics={tab===7}/>
           )}
           {project&&tab===7&&<RiskDesk key={`${project.id}:${project.version}`} project={project.id} version={project.version} api={api}/>}
-          {project&&[3,8,9].includes(tab)&&<ProjectFeed path={path} tab={tab} api={api} version={project.version}/>}
+          {access&&tab===8&&<Incidents a={access} key={`${access.project}:${access.version}`}/>}
+          {access&&[3,8,9].includes(tab)&&<ProjectFeed key={`${access.project}:${access.version}:${tab}`} path={path} tab={tab} api={api} version={access.version} access={access}/>}
           {project && tab === 12 && (
             <div className="ob-card run-console">
               <h2>Проверка версии {project.version}</h2>

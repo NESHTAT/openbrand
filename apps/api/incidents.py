@@ -278,6 +278,22 @@ def register(router, User, DB, project, lock_writer, limit):
         )
         return {"ok": True}
 
+    @router.get(BASE + "/assignees")
+    def assignees(pid: int, u: User, db: DB):
+        p = project(db, u, pid)
+        if p["access"] != "owner":
+            raise HTTPException(403, "Ответственного назначает владелец")
+        return rows(
+            db,
+            """select t.id,t.name from users t
+               where not t.blocked and not t.pending and t.role in ('super','admin','manager','analyst')
+                 and (t.id=:owner or exists (
+                     select 1 from ob_project_access a where a.project=:pid and a.uid=t.id
+                         and a.access='operator' and a.token is null))
+               order by (t.id=:owner) desc,t.name,t.id""",
+            owner=p["owner"], pid=pid,
+        )
+
     @router.get(BASE + "/metrics")
     def metrics(pid: int, u: User, db: DB, days: int = Query(7, ge=1, le=90)):
         limit(f"ob:incident-metrics:{u['id']}", 15, 60)
