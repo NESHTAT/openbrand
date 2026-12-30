@@ -5,7 +5,7 @@ import SectionPlate from "./SectionPlate";
 import SignalPlate from "./SignalPlate";
 
 const descriptions:Record<string,string>={
-  "/projects":"Выберите проект или создайте новый.",
+  "/projects":"Центр мониторинга, общая очередь инцидентов и выбор проекта.",
   "/dashboard":"Аудит проекта, динамика упоминаний, тональность и география публикаций.",
   "/objects":"Название, цели мониторинга и правила отбора публикаций.",
   "/mentions":"Лента публикаций с фильтрами и ссылками на источники.",
