@@ -47,6 +47,7 @@ try {
     await expect(page.getByRole("heading",{name:"Как проверить инцидент"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как уменьшить шум"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как оптимизировать стратегию"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Сводка для руководителя",exact:true})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как сравнить бренды"})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.goto(`${root}?section=reports`);
@@ -66,6 +67,7 @@ try {
       if(section==="guide")await expect(page.getByRole("heading",{name:"Review an incident"})).toBeVisible();
       if(section==="guide")await expect(page.getByRole("heading",{name:"Reduce noise"})).toBeVisible();
       if(section==="guide")await expect(page.getByRole("heading",{name:"Optimize a strategy"})).toBeVisible();
+      if(section==="guide")await expect(page.getByRole("heading",{name:"Executive brief",exact:true})).toBeVisible();
       await page.evaluate(()=>document.fonts.ready);
       expect(await page.locator("body").innerText(),section).not.toMatch(/[а-яё]/i);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth),section).toBe(width);
