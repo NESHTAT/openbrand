@@ -49,6 +49,7 @@ try {
     await expect(page.getByRole("heading",{name:"Диагностика источников"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Аудит проекта"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Центр мониторинга"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:"Отчёты по расписанию"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как оптимизировать стратегию"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Сводка для руководителя",exact:true})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как сравнить бренды"})).toBeVisible();
@@ -72,6 +73,7 @@ try {
       if(section==="guide")await expect(page.getByRole("heading",{name:"Source diagnostics"})).toBeVisible();
       if(section==="guide")await expect(page.getByRole("heading",{name:"Project audit"})).toBeVisible();
       if(section==="guide")await expect(page.getByRole("heading",{name:"Monitoring center"})).toBeVisible();
+      if(section==="guide")await expect(page.getByRole("heading",{name:"Scheduled reports"})).toBeVisible();
       if(section==="guide")await expect(page.getByRole("heading",{name:"Optimize a strategy"})).toBeVisible();
       if(section==="guide")await expect(page.getByRole("heading",{name:"Executive brief",exact:true})).toBeVisible();
       await page.evaluate(()=>document.fonts.ready);
