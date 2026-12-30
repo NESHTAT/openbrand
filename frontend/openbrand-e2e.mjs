@@ -597,6 +597,33 @@ try {
     // Keep unrelated fixture projects' notifications out of the review scenario.
     await review.route("**/api/v1/openbrand/notifications",route=>route.fulfill({json:[]}));
     await review.context().addCookies([{name:process.argv[3],value:"test1",url}]);
+    await review.goto(`${url}/sources?project=${project}`);
+    const health=review.locator(".source-health");
+    await expect(health).toContainText("Перерывов: 1");
+    await health.getByLabel("Период диагностики").selectOption("1");
+    await health.locator("summary").filter({hasText:"Полных ответов: 1 из 2"}).press("Enter");
+    await expect(health.getByText(/Доступ ограничен/)).toBeVisible();
+    await expect(health).toContainText("Без оценки: 4");
+    await health.getByText("Когда были перерывы").press("Enter");
+    await expect(health.getByText(/Между сборами/)).toBeVisible();
+    const draftAddress=review.getByLabel("URL",{exact:true});
+    await draftAddress.fill("https://synthetic.example/draft?q={q}");
+    await health.getByRole("button",{name:"Обновить диагностику"}).press("Enter");
+    await expect(health.getByRole("button")).toBeEnabled();
+    await expect(draftAddress).toHaveValue("https://synthetic.example/draft?q={q}");
+    for(const width of [1440,375,320]){
+      await review.emulateMedia({colorScheme:width===320?"dark":"light",reducedMotion:width===320?"reduce":"no-preference"});
+      await review.setViewportSize({width,height:900});
+      expect(await review.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if(process.env.OB_HEALTH_SHOTS)await health.screenshot({path:`${process.env.OB_HEALTH_SHOTS}/${width}.png`,animations:"disabled"});
+    }
+    await health.locator("blockquote").filter({hasText:"кинотеатр афиша"}).getByRole("link").press("Enter");
+    await expect(review.locator(".feed-panel .ob-item")).toHaveCount(1);
+    await expect(review.locator(".feed-panel")).toContainText("кинотеатр афиша");
+    await review.getByRole("link",{name:"К диагностике источников"}).click();
+    await expect(health.getByLabel("Период диагностики")).toHaveValue("1");
+    await expect(draftAddress).toHaveValue("https://synthetic.example/draft?q={q}");
+    await review.setViewportSize({width:1440,height:940});
     await review.goto(`${url}/mentions?project=${project}`);
     const posts=review.locator(".feed-panel .ob-item");
     await expect(posts).toHaveCount(5);

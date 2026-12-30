@@ -31,7 +31,9 @@ export default function ProjectFeed({path,tab,api,version,access}:{
     for(const [k,v] of filters)if(Object.hasOwn(filterNames,k))query.set(k==="status"?"fresh":k,k==="status"?"true":v);
     if(Object.hasOwn(choices,relevance))query.set("relevance",relevance);
     if(index!==null&&/^(?:[0-9]|[1-5][0-9])$/.test(index))query.set("query_index",index);
-    if(query.has("relevance")||query.has("query_index"))query.set("version",filters.get("version")||String(version));
+    const fingerprint=filters.get("fingerprint");
+    if(fingerprint&&/^[a-f0-9]{64}$/.test(fingerprint))query.set("fingerprint",fingerprint);
+    if(query.has("relevance")||query.has("query_index")||query.has("fingerprint"))query.set("version",filters.get("version")||String(version));
   }else query.set(tab===8?"events":"competitors","true");
   const term=query.get("q")?.trim();
   // The feed searches for a literal substring, including punctuation.
@@ -55,7 +57,7 @@ export default function ProjectFeed({path,tab,api,version,access}:{
       {tab===3&&<select aria-label="Оценка публикаций" value={relevance} onChange={event=>{
         const value=event.target.value;
         if(value){filters.set("relevance",value);filters.set("version",String(version))}
-        else{filters.delete("relevance");if(!filters.has("query_index"))filters.delete("version")}
+        else{filters.delete("relevance");if(!filters.has("query_index")&&!filters.has("fingerprint"))filters.delete("version")}
         setNotice("");setFilters(filters);
       }}>
         <option value="">Любая оценка</option>
@@ -73,6 +75,7 @@ export default function ProjectFeed({path,tab,api,version,access}:{
     </div>
     {tab===3&&<div className="quality-note">
       <Link to={`/queries?project=${access.project}`}>Качество мониторинга</Link>
+      {query.has("fingerprint")&&<Link to={`/sources?project=${access.project}&health_days=${Number(filters.get("health_days"))}`}>К диагностике источников</Link>}
       {query.has("version")&&<span>Сетевые публикации · версия {query.get("version")}</span>}
       {query.has("query_index")&&<button onClick={()=>{
         filters.delete("query_index");if(!relevance)filters.delete("version");setFilters(filters);

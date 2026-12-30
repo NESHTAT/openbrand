@@ -27,4 +27,9 @@
 .shell .workspace .query-editor label+label{margin-top:14px}
 .shell .workspace .query-editor label+label textarea{min-height:92px}
 .quality-note{margin-bottom:12px}
+.shell .source-health .health-url{display:block;color:var(--app-muted);font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.shell .workspace .source-health.quality-desk blockquote a{display:inline-flex;min-height:44px;align-items:center}
+.shell .workspace .source-health summary{white-space:normal;overflow-wrap:anywhere}
+.health-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:24px}
+.health-examples blockquote{min-width:0}
 @media(prefers-reduced-motion:reduce){.shell .workspace .ob :is(.rating,.quality-note,.quality-desk) button{transition:none}}
