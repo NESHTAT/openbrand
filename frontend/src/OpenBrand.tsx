@@ -10,7 +10,7 @@ import ProjectFeed from "./ProjectFeed";
 import QualityDesk from "./QualityDesk";
 import StrategyPlan from "./StrategyPlan";
 import Incidents,{IncidentNotice} from "./Incidents";
-import {SourceCandidates,SourceReview} from "./SourceReview";
+import {SourceCandidates,SourceReview,SourceHealth} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
 import RiskDesk from "./RiskDesk";
 import VoiceDesk from "./VoiceDesk";
@@ -209,7 +209,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const cache=useQueryClient();
   const tab=paths.indexOf(loc.pathname);
   const storageKey=`openbrand:project:${user.id}`;
-  const scoped=tab===1||tab===3||tab===5||tab===8;
+  const scoped=tab===1||tab===3||tab===4||tab===5||tab===8;
   const requested=scoped?new URLSearchParams(loc.search).get("project"):null;
   function go(next:number){navigate(paths[next]);setError("")}
   const [list, setList] = useState<Row[]>([]),
@@ -615,6 +615,10 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
           {overview(project)}
         </>}
       <div className="ob ob-main">
+        {tab===4&&project&&<fieldset className="monitor-setup" disabled={busy}>
+          <SourceHealth key={`${path}:${project.version}`} project={project.id} version={project.version} api={api}
+            sources={config.sources} add={canEditProject?source=>change({sources:[...sources,source]}):undefined}/>
+        </fieldset>}
         <fieldset disabled={busy||(edit&&tab!==9&&tab!==5&&!canConfigure)} className={[2,4,5,6,12,13].includes(tab)?"monitor-setup":[7,9,10,11].includes(tab)?"insight-desk":undefined}>
           {edit&&tab!==9&&!canConfigure&&<p className="setup-help">Только просмотр. Настройки меняет владелец проекта.</p>}
           {[2,6,12].includes(tab)&&canConfigure&&

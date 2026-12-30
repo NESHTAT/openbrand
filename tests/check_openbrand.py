@@ -4931,6 +4931,7 @@ class Platform(unittest.TestCase):
                 ) as fetch,
             ):
                 sample = self.post(BASE, subject="Листва", mode="Manual", queries=["Листва"], notify="off",
+                    keywords=["питомника"], interval=30,
                     sources=[{"kind":"search","approved":True,"url":"https://synthetic.example/?q={q}"}])
                 fetch.return_value = json.dumps([{"body": "Листва " + text} for text in (
                     "открытие питомника", "посадка деревьев", "кинотеатр сеанс",
@@ -4938,6 +4939,10 @@ class Platform(unittest.TestCase):
                 )])
                 with self.engine.begin() as db:
                     collect(db, sql(db, CURRENT + " where p.id=:id", id=sample["id"]).mappings().one())
+                    sql(db, "update ob_runs set created=created-interval '60 minutes' where project=:p",p=sample["id"])
+                    fetch.side_effect=ValueError("HTTP 403")
+                    collect(db, sql(db, CURRENT + " where p.id=:id", id=sample["id"]).mappings().one())
+                    fetch.side_effect=None
                 from openbrand_core.search.strategy import fingerprint
                 brands = ["Север", "Контур"]
                 ids = [self.post(BASE, subject=name, interval=1440, notify="off",

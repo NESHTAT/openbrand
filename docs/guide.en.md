@@ -114,6 +114,13 @@ Suggestions are local. They stop above 500 reviewed posts and check up to 500 re
 
 **Время реакции** (Response time). The period is based on creation time. Starting work or dismissing a case counts as the first response. The on-time share includes unanswered overdue cases in its denominator. The median covers actual responses only.
 
+## Source diagnostics
+
+1. In **Источники** (Sources), select 1, 7 or 30 days. **Обновить диагностику** (Refresh diagnostics) reads up to 50 recent scheduled collections for the current version without contacting websites. Trials, imports and draft edits are excluded.
+2. Expand **Когда были перерывы** (Collection gaps). Check gaps longer than 1.5 scheduled intervals against planned pauses. Missing collections do not imply zero mentions.
+3. Expand a source. Permission, a received response and complete processing are separate indicators. Check the error reason, retry time and filtering reasons. For search feeds, review queries without a complete response.
+4. If context is configured, **Совпадения без контекста** (Matches without context) lists up to ten unreviewed examples from the latest 500 online posts in the period. Select **Проверить публикацию** (Review post). The owner can rate it. **К диагностике источников** (Back to diagnostics) restores the selected period.
+
 ## Compare sources
 
 [![Source checks in a demo project](../frontend/public/site/sources-1440-light.png)](../frontend/public/site/sources-1440-light.png)

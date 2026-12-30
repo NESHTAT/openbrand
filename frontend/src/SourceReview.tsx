@@ -1,4 +1,6 @@
 import {useState} from "react";
+import {useQuery} from "@tanstack/react-query";
+import {Link,useSearchParams} from "react-router-dom";
 import {FlaskConical, Plus} from "lucide-react";
 
 type Source = {kind:string;url:string;approved?:boolean;allow_ai?:boolean;auth_required?:boolean|null};
@@ -24,6 +26,84 @@ const rejected:Record<string,string>={
   language:"Другой язык",identity:"Нет названия объекта",context:"Нет контекста",
   queries:"Не совпали запросы",excluded:"Исключения",empty:"Пустой текст",
 };
+
+type Check={run:number;status:string;reason:string|null;retry_at:string|null};
+type Health={
+  version:number;active:boolean;runs:number;runs_truncated:boolean;retention_limited:boolean;
+  interval_minutes:number;latest_run:string|null;long_silence:boolean|null;
+  interval_gaps:{after:number;before:number;minutes:number}[];
+  sources:{slot:number;url:string;approved:boolean;latest:string;verified:number;complete:number;accepted:number;
+    measured:number;processed:number|null;rejected:Record<string,number>|null;gaps:Check[];unconfirmed_queries?:string[]}[];
+  review:{context_configured:boolean;examined:number;truncated:boolean;without_context:number|null;pending:number|null;
+    examples:{fingerprint:string;excerpt:string}[]};
+  unconfigured_candidates:Lead[];
+};
+const states:Record<string,string>={no_data:"Нет сборов",missing:"Нет записи",verified:"Ответ получен",
+  unchecked:"Не проверен",backoff:"Ожидание повтора",error:"Ошибка"};
+const localTime=(time:string)=>new Date(time).toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"});
+
+export function SourceHealth({project,version,api,sources,add}:{
+  project:number;version:number;api:(path:string)=>Promise<Health>;sources:Source[];add?:(s:Source)=>void
+}){
+  const [params,setParams]=useSearchParams();
+  const period=Number(params.get("health_days"));
+  const days=[1,7,30].includes(period)?period:7;
+  const result=useQuery({
+    queryKey:["source-health",project,version,days],retry:false,gcTime:0,refetchOnWindowFocus:false,
+    queryFn:()=>api(`openbrand/projects/${project}/quality?days=${days}`)
+  });
+  const data=result.data;
+  return <section className="ob-card quality-desk source-health">
+    <div className="quality-heading">
+      <h2>Диагностика источников</h2>
+      <select aria-label="Период диагностики" value={days} onChange={e=>{
+        params.set("health_days",e.target.value);setParams(params,{replace:true});
+      }}>
+        <option value={1}>За сутки</option><option value={7}>За 7 дней</option><option value={30}>За 30 дней</option>
+      </select>
+      <button type="button" disabled={result.isFetching} onClick={()=>void result.refetch()}>Обновить диагностику</button>
+    </div>
+    <p>Плановые сборы версии {version}. Черновик, пробы и импорт не учитываются. Обновление читает журнал без запросов к сайтам.</p>
+    {result.isError?<p role="alert">{result.error.message}</p>:!data?<p role="status">Читаем журнал…</p>:
+      data.version!==version?<p role="alert">Версия изменилась. Обновите проект.</p>:<>
+        <div className="quality-grid">
+          <section><strong>{data.active?"Сбор включён":"Сбор на паузе"} · Интервал: {data.interval_minutes} мин</strong>
+            <p>{data.latest_run?`Последний сбор в периоде: ${localTime(data.latest_run)}`:"В периоде нет плановых сборов."}</p>
+            {data.long_silence&&<p role="status">После последнего сбора прошло больше полутора интервалов. Проверьте расписание.</p>}
+          </section>
+          <section><strong>Сборов: {data.runs} · Перерывов: {data.interval_gaps.length}</strong>
+            <p>Перерыв длиннее полутора интервалов может быть плановой паузой.</p>
+            {data.interval_gaps.length>0&&<details><summary>Когда были перерывы</summary>
+              {data.interval_gaps.map(g=><p key={g.after}>Между сборами №{g.after} и №{g.before}: {g.minutes} мин</p>)}
+            </details>}
+          </section>
+        </div>
+        {data.runs_truncated&&<p>Показаны только последние 50 сборов.</p>}
+        {data.retention_limited&&<p>Период превышает срок хранения данных.</p>}
+        {!data.sources.length&&<p>В сохранённой версии нет сетевых источников.</p>}
+        {data.sources.map(s=><details key={s.slot}>
+          <summary>№{s.slot+1} · {states[s.latest]} · Полных ответов: {s.complete} из {data.runs}
+            <span className="health-url">{s.url}</span></summary>
+          <p>{s.approved?"Сбор разрешён":"Нет разрешения на сбор"} · Получено ответов: {s.verified} · Принято публикаций: {s.accepted}</p>
+          {s.processed!==null&&<p>Обработано текстов: {s.processed} (ответов с детализацией: {s.measured}).
+            {Object.entries(s.rejected??{}).map(([k,n])=><span key={k}> {rejected[k]??"Другие причины"}: {n}.</span>)}</p>}
+          {!!s.unconfirmed_queries?.length&&<p>Запросы без полного ответа: {s.unconfirmed_queries.join(" · ")}</p>}
+          {s.gaps.map(g=><p key={g.run}>Сбор №{g.run} · {g.status==="verified"?"Неполная обработка":states[g.status]}
+            {g.reason&&` · ${explanations[g.reason]??"Проверьте настройки источника."}`}
+            {g.retry_at&&` · Повтор не ранее ${localTime(g.retry_at)}`}</p>)}
+        </details>)}
+        {data.review.context_configured&&<>
+          <h3>Совпадения без контекста</h3>
+          <p>Проверено: {data.review.examined}. Только название без тем, продуктов, регионов или ключевых слов: {data.review.without_context}. Без оценки: {data.review.pending}.</p>
+          {data.review.truncated&&<p>Проверены только последние 500 публикаций.</p>}
+          <div className="health-examples">{data.review.examples.map(p=><blockquote key={p.fingerprint}>{p.excerpt}<br/>
+            <Link to={`/mentions?project=${project}&version=${version}&fingerprint=${p.fingerprint}&health_days=${days}`}>Проверить публикацию</Link>
+          </blockquote>)}</div>
+        </>}
+        {add&&<SourceCandidates leads={data.unconfigured_candidates} sources={sources} add={add}/>}
+      </>}
+  </section>;
+}
 
 export function SourceCandidates({leads,sources,add}:{
   leads:Lead[];sources:Source[];add:(source:Source)=>void;
