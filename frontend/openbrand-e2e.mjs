@@ -615,7 +615,7 @@ try {
     await expect(posts).toContainText("кинотеатр афиша");
     if(process.env.OB_QUALITY_SHOTS)await review.locator(".feed-panel").screenshot({path:`${process.env.OB_QUALITY_SHOTS}/feed.png`,animations:"disabled"});
     await review.getByRole("link",{name:"Качество мониторинга"}).click();
-    const quality=review.locator(".quality-desk");
+    const quality=review.locator(".quality-desk:not(.strategy-plan)");
     await quality.locator("summary").filter({hasText:"кинотеатр"}).press("Enter");
     await expect(quality).toContainText("кинотеатр афиша");
     await quality.locator("summary").filter({hasText:"Листва"}).press("Enter");
@@ -645,8 +645,37 @@ try {
     await review.getByLabel("Текст публикации").fill("Листва кинотеатр расписание");
     await review.getByRole("button",{name:"Проверить текст"}).click();
     await expect(review.locator(".rule-result")).toContainText("Сработало исключение");
-    await review.getByRole("button",{name:"Сохранить версию и приостановить"}).click();
+    const plan=review.locator(".strategy-plan");
+    const calculate=plan.getByRole("button",{name:"Рассчитать план"});
+    await calculate.press("Enter");
+    await expect(plan).toContainText("затронет полезные или неоценённые");
+    await quality.getByRole("link",{name:"Открыть публикации без оценки"}).click();
+    await expect(posts).toHaveCount(1);
+    await posts.getByRole("button",{name:"Не по теме",exact:true}).click();
+    await expect(posts).toHaveCount(0);
+    await review.goBack();
+    await plan.getByLabel("Состав плана").selectOption("exclusions");
+    await calculate.press("Enter");
+    await expect(plan).toContainText("Отсеялось бы: 3");
+    const apply=plan.getByRole("button",{name:/Применить план/});
+    await expect(apply).toBeDisabled();
+    await exclusions.fill("");
+    await expect(apply).toBeEnabled();
+    for(const width of [320,375,1440]){
+      await review.emulateMedia({colorScheme:width===320?"dark":"light",reducedMotion:width===320?"reduce":"no-preference"});
+      await review.setViewportSize({width,height:900});
+      expect(await review.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if(process.env.OB_PLAN_SHOTS)await plan.screenshot({path:`${process.env.OB_PLAN_SHOTS}/${width}.png`,animations:"disabled"});
+    }
+    review.once("dialog",d=>d.accept());
+    await apply.press("Enter");
     await expect(review.locator(".monitor-status")).toContainText("Версия 2");
+    await expect(exclusions).toHaveValue("кинотеатр");
+    await expect(plan).toContainText("Версия на паузе");
+    review.once("dialog",d=>d.accept());
+    await plan.getByRole("button",{name:"Вернуть настройки версии 1"}).click();
+    await expect(review.locator(".monitor-status")).toContainText("Версия 3");
+    await expect(exclusions).toHaveValue("");
     await review.goto(`${url}/mentions?project=${project}`);
     await expect(posts).toHaveCount(5);
     await expect(review.locator(".rating")).toHaveCount(0);
