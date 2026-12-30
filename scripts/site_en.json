@@ -123,6 +123,8 @@
   "Что изменилось за неделю": "What changed this week",
   "Как уменьшить шум": "Reduce noise",
   "Диагностика источников": "Source diagnostics",
+  "Аудит проекта": "Project audit",
+  "В «Обзоре» раскройте «Аудит проекта». Начните с рекомендаций «Срочно». Нажмите на рекомендацию, чтобы открыть инцидент или проверить источник. После исправлений повторите аудит и скачайте сводку в TXT.": "Expand Project audit in Overview. Start with urgent recommendations. Select a recommendation to open an incident or check a source. After making changes, run the audit again and download the summary as TXT.",
   "В «Источниках» выберите период и раскройте подключение. Проверьте полноту ответов, причину ошибки и время повтора. Сверьте перерывы с запланированными паузами. Если совпало только название, откройте публикацию и проверьте, о вашем ли объекте идёт речь.": "In Sources, select a period and expand a connection. Check response completeness, the error reason and the retry time. Compare gaps with planned pauses. If only the name matched, open the post to see whether it refers to your subject.",
   "Как оптимизировать стратегию": "Optimize a strategy",
   "Сводка для руководителя": "Executive brief",
