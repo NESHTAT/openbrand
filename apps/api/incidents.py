@@ -308,18 +308,22 @@ def register(router, User, DB, project, lock_writer, limit):
         state: Literal["active", "open", "working", "resolved", "dismissed", "all"] = "active",
         mine: bool = False,
         overdue: bool = False,
+        unassigned: bool = False,
         before: Key | None = None,
         size: int = Query(30, ge=1, le=100),
     ):
         project(db, u, pid)
         result = rows(
             db,
-            CARD
+            "with queue as (" + CARD
             + """
             and (:state='all' or (:state='active' and i.closed is null) or i.status=:state)
             and (not :mine or i.assignee=:uid)
             and (not :overdue or (i.responded is null and statement_timestamp()>i.due))
-            and i.id<:before order by i.id desc limit :cap""",
+            and i.id<:before)
+            select * from queue where not :unassigned or (closed is null and not assignee_available)
+            order by id desc limit :cap""",
+            unassigned=unassigned,
             pid=pid,
             state=state,
             mine=mine,

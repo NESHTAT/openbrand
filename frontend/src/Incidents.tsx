@@ -218,19 +218,23 @@ function Performance({a,people}:{a:Access;people?:Person[]}){
   </>;
 }
 
-const filters:Record<string,string>={active:"Активные",mine:"Мои активные",overdue:"Просроченные",working:"В работе",resolved:"Решённые",dismissed:"Отклонённые"};
+const filters:Record<string,string>={active:"Активные",mine:"Мои активные",overdue:"Просроченные",unassigned:"Нужен ответственный",working:"В работе",resolved:"Решённые",dismissed:"Отклонённые"};
 function QueueView({a}:{a:Access}){
-  const [state,setState]=useState("active");
+  const [params,setParams]=useSearchParams();
+  const filter=params.get("queue")??"";
+  const state=Object.hasOwn(filters,filter)?filter:"active";
   const [panel,setPanel]=useState("");
   const people=usePeople(a);
-  const query=state==="mine"||state==="overdue"?`${state}=true`:`state=${state}`;
+  const query=["mine","overdue","unassigned"].includes(state)?`${state}=true`:`state=${state}`;
   const q=useInfiniteQuery({...options,queryKey:[...key(a),"queue",state],initialPageParam:null as number|null,
     queryFn:({pageParam}):Promise<Queue>=>a.api(`${endpoint(a)}?${query}${pageParam?`&before=${pageParam}`:""}`),
     getNextPageParam:page=>page.before??undefined,refetchInterval:60000});
   const load=q.data?.pages[0].workload;
   return <section className="ob-card case-ui">
     <div className="case-actions"><h2>Инциденты</h2>
-      <select aria-label="Показать инциденты" value={state} onChange={e=>setState(e.target.value)}>
+      <select aria-label="Показать инциденты" value={state} onChange={e=>{
+        params.set("queue",e.target.value);setParams(params,{replace:true});
+      }}>
         {Object.entries(filters).map(([v,t])=><option value={v} key={v}>{t}</option>)}
       </select>
     </div>

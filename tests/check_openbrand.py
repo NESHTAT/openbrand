@@ -1535,7 +1535,10 @@ class Platform(unittest.TestCase):
         self.assertFalse(self.client.get(detail).json()["assignee_available"])
         workload = self.client.get(queue).json()["workload"]
         self.assertEqual((workload["needs_assignment"], workload["overdue"], workload["missed_deadlines"]), (1, 0, 1))
+        assignment = next(f for f in self.client.get(path+"/audit").json()["findings"] if f["code"]=="assignment")
+        self.assertEqual([x["id"] for x in self.client.get(assignment["detail"]).json()["items"]], [item["id"]])
         self.post(detail, action="assign", assignee=1, revision=3)
+        self.assertEqual(self.client.get(assignment["detail"]).json()["items"], [])
         self.post(path, action="save", version=1, config={"subject":"Другой объект"})
         self.assertEqual(self.client.post(queue, json=payload).status_code, 409)
         closed = self.post(detail, action="resolve", revision=4, note="Вход восстановлен")
@@ -3898,7 +3901,10 @@ class Platform(unittest.TestCase):
         empty = self.client.get(route).json()
         self.assertEqual((empty["runs"], empty["review"]["examined"]), (0, 0))
         self.assertIsNone(empty["review"]["without_context"])
-        self.post(path, action="delete", version=2)
+        self.post(path, action="save", version=2, config={"subject":"Сад","sources":[
+            {"kind":"rss","approved":False,"url":"https://garden.example/feed"}]})
+        self.assertEqual(self.client.get(path+"/audit").json()["findings"][0]["code"],"no_permission")
+        self.post(path, action="delete", version=3)
 
     def test_search_rotation_survives_history_cleanup(self):
         from apps.api.openbrand_runs import tick

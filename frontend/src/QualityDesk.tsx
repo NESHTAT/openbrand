@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {useMutation,useQuery,useQueryClient} from "@tanstack/react-query";
-import {Link} from "react-router-dom";
+import {Link,useSearchParams} from "react-router-dom";
 import {safeUrl} from "./CompanyEvidence";
 import "./quality.css";
 
@@ -102,7 +102,9 @@ function Results({report,feed}:{report:Performance;feed:string}){
 export default function QualityDesk({api,project,version,draft,add}:{
   api:Api;project:number;version:number;draft:string[];add?:(term:string)=>void
 }){
-  const [days,setDays]=useState(7);
+  const [params]=useSearchParams();
+  const requested=Number(params.get("query_days"));
+  const [days,setDays]=useState([1,7,30].includes(requested)?requested:7);
   const [added,setAdded]=useState("");
   const path=`openbrand/projects/${project}`;
   const feed=`/mentions?project=${project}&version=${version}`;

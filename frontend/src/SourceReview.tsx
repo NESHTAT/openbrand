@@ -81,7 +81,7 @@ export function SourceHealth({project,version,api,sources,add}:{
         {data.runs_truncated&&<p>Показаны только последние 50 сборов.</p>}
         {data.retention_limited&&<p>Период превышает срок хранения данных.</p>}
         {!data.sources.length&&<p>В сохранённой версии нет сетевых источников.</p>}
-        {data.sources.map(s=><details key={s.slot}>
+        {data.sources.map(s=><details key={s.slot} open={params.get("source_slot")===String(s.slot)}>
           <summary>№{s.slot+1} · {states[s.latest]} · Полных ответов: {s.complete} из {data.runs}
             <span className="health-url">{s.url}</span></summary>
           <p>{s.approved?"Сбор разрешён":"Нет разрешения на сбор"} · Получено ответов: {s.verified} · Принято публикаций: {s.accepted}</p>

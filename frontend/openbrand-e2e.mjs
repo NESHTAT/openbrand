@@ -323,6 +323,13 @@ try {
   await expect(page.locator(".case-notice")).toContainText("Нужен ответственный");
   await page.locator(".case-notice button").click();
   await expect(page.locator(".case-notice")).toHaveCount(0);
+  const caseProject=new URL(page.url()).searchParams.get("project");
+  await page.goto(`${url}/dashboard?project=${caseProject}`);
+  const caseAudit=page.locator(".project-audit");
+  await caseAudit.locator("summary").press("Enter");
+  await caseAudit.getByRole("link",{name:/Назначьте ответственных/}).press("Enter");
+  await expect(card.getByLabel("Показать инциденты")).toHaveValue("unassigned");
+  await card.locator(".case-row").filter({hasText:"Проверить запуск мастерской"}).click();
   await card.getByLabel("Ответственный").selectOption({index:1});
   await card.getByRole("button",{name:"Назначить",exact:true}).click();
   await expect(card.locator(".case-log").first()).toContainText("Назначение · Вы");
@@ -597,11 +604,30 @@ try {
     // Keep unrelated fixture projects' notifications out of the review scenario.
     await review.route("**/api/v1/openbrand/notifications",route=>route.fulfill({json:[]}));
     await review.context().addCookies([{name:process.argv[3],value:"test1",url}]);
-    await review.goto(`${url}/sources?project=${project}`);
+    await review.goto(`${url}/dashboard?project=${project}`);
+    const audit=review.locator(".project-audit");
+    await audit.locator("summary").press("Enter");
+    await expect(audit).toContainText("Проверьте доступность источников: 1");
+    await audit.getByLabel("Период аудита").selectOption("1");
+    await expect(audit).toContainText("За период (1 дн.)");
+    const auditFile=review.waitForEvent("download");
+    await audit.getByRole("link",{name:"Скачать аудит в TXT"}).click();
+    const auditCopy=await readFile(await (await auditFile).path(),"utf8");
+    expect(auditCopy).toContain("Листва");
+    expect(auditCopy).toContain("Сборов: 2");
+    expect(auditCopy).not.toContain("кинотеатр афиша");
+    for(const width of [1440,375,320]){
+      await review.emulateMedia({colorScheme:width===320?"dark":"light",reducedMotion:width===320?"reduce":"no-preference"});
+      await review.setViewportSize({width,height:900});
+      // The overview charts resize on the next ResizeObserver notification.
+      await expect.poll(()=>review.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if(process.env.OB_AUDIT_SHOTS)await audit.screenshot({path:`${process.env.OB_AUDIT_SHOTS}/${width}.png`,animations:"disabled"});
+    }
+    await audit.getByRole("link",{name:/Проверьте доступность источников/}).press("Enter");
     const health=review.locator(".source-health");
     await expect(health).toContainText("Перерывов: 1");
-    await health.getByLabel("Период диагностики").selectOption("1");
-    await health.locator("summary").filter({hasText:"Полных ответов: 1 из 2"}).press("Enter");
+    await expect(health.getByLabel("Период диагностики")).toHaveValue("1");
+    await expect(health.locator("details[open]")).toContainText("Полных ответов: 1 из 2");
     await expect(health.getByText(/Доступ ограничен/)).toBeVisible();
     await expect(health).toContainText("Без оценки: 4");
     await health.getByText("Когда были перерывы").press("Enter");

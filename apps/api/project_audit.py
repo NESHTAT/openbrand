@@ -75,13 +75,16 @@ def project_audit(db, project, days):
             "attention",
             "assignment",
             f"Назначьте ответственных. Карточек без исполнителя: {queue['needs_assignment']}.",
-            "incidents",
+            "incidents?unassigned=true",
             count=queue["needs_assignment"],
         )
     sources = collection["sources"]
     detail = f"quality?days={days}"
     if not sources:
         add("review", "no_sources", "Если нужен автоматический сбор, добавьте сетевой источник.", detail)
+    elif not any(s["kind"] != "file" and s["approved"] and not s["auth_required"]
+                 for s in project["config"]["sources"]):
+        add("attention", "no_permission", "Нет разрешённых сетевых источников без авторизации. Проверьте условия подключения.", detail)
     elif not project["active"]:
         add(
             "review",
@@ -172,6 +175,7 @@ def project_audit(db, project, days):
     findings.sort(key=lambda f: PRIORITIES.index(f["priority"]))
     return {
         "version": project["version"],
+        "active": project["active"],
         "as_of": collection["end"],
         "days": days,
         "priority": findings[0]["priority"] if findings else None,
