@@ -39,6 +39,7 @@ try {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.goto(`${root}?section=guide`);
+    await expect(page.getByText("Повторно выбирать файл не нужно.", { exact: false })).toBeVisible();
     await expect(page.getByText("Нет RSS?", { exact: false })).toBeVisible();
     await expect(page.getByText("Доля новых", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading",{name:"Как проверить сигнал"})).toBeVisible();
@@ -56,6 +57,7 @@ try {
     await expect(page.locator("#reading h2")).toHaveText("Отчёт · Контур");
     for(const section of ["home","research","monitor","analytics","reports","downloads","guide","docs","about","faq","code","source","install"]){
       await page.goto(`${root}en/?section=${section}`);
+      if(section==="guide")await expect(page.getByText("You only need to choose the file once.", {exact:false})).toBeVisible();
       await page.evaluate(()=>document.fonts.ready);
       expect(await page.locator("body").innerText(),section).not.toMatch(/[а-яё]/i);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth),section).toBe(width);

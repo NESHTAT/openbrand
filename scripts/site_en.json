@@ -1,4 +1,5 @@
 {
+  "Если выбрали источник file, загрузите JSON перед тестовым сбором. После проверки нажмите «Импортировать». Повторно выбирать файл не нужно.": "For a file source, select your JSON before the trial. Review the results and select Import. You only need to choose the file once.",
   "Руководство на GitHub": "English guide on GitHub",
   "OpenBrand × НЕШТАТ — сбор информации о компаниях": "OpenBrand × NESHTAT — media monitoring and reputation analysis",
   "OpenBrand × НЕШТАТ": "OpenBrand × NESHTAT",
