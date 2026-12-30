@@ -324,6 +324,22 @@ try {
   await page.locator(".case-notice button").click();
   await expect(page.locator(".case-notice")).toHaveCount(0);
   const caseProject=new URL(page.url()).searchParams.get("project");
+  await page.goto(`${url}/projects`);
+  const center=page.locator(".monitor-center");
+  await center.getByRole("button",{name:"Центр мониторинга"}).press("Enter");
+  await expect(center.locator(".center-row")).toContainText("Назначьте ответственных");
+  await center.getByRole("button",{name:"Общая очередь"}).press("Enter");
+  await center.getByLabel("Фильтр общей очереди").selectOption("unassigned");
+  await expect(center.locator(".center-row")).toContainText("Проверить запуск мастерской");
+  if(process.env.OB_CENTER_SHOTS)await center.screenshot({path:`${process.env.OB_CENTER_SHOTS}/queue.png`,animations:"disabled"});
+  const totalsReady=page.waitForEvent("download");
+  await center.getByText("Скачать итоги в TXT").click();
+  const totalsText=await readFile(await (await totalsReady).path(),"utf8");
+  expect(totalsText).toContain("Нужен ответственный: 1");
+  expect(totalsText).not.toContain("Проверить запуск мастерской");
+  await narrow();
+  await center.locator(".center-row").press("Enter");
+  await expect(card.locator("blockquote")).toContainText("Тестовая мастерская запуск");
   await page.goto(`${url}/dashboard?project=${caseProject}`);
   const caseAudit=page.locator(".project-audit");
   await caseAudit.locator("summary").press("Enter");
@@ -598,6 +614,22 @@ try {
   await expect(page.getByText(/Мониторинг включён/)).toBeVisible();
   await click("Приостановить");
   await expect(page.getByText(/На паузе/)).toBeVisible();
+  await click("Проекты");
+  await center.getByRole("button",{name:"Центр мониторинга"}).press("Enter");
+  await expect(center.locator(".center-row")).toHaveCount(2);
+  for(const width of [1440,375,320]){
+    await page.emulateMedia({colorScheme:width===320?"dark":"light",reducedMotion:width===320?"reduce":"no-preference"});
+    if(await page.locator("html").getAttribute("data-theme")!==(width===320?"dark":"light"))await page.getByLabel("Сменить тему").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme",width===320?"dark":"light");
+    await page.setViewportSize({width,height:900});
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    if(process.env.OB_CENTER_SHOTS)await center.screenshot({path:`${process.env.OB_CENTER_SHOTS}/${width}.png`,animations:"disabled"});
+  }
+  await center.getByRole("button",{name:"Общая очередь"}).press("Enter");
+  await expect(center).toContainText("По этому фильтру ничего нет");
+  await center.getByRole("button",{name:"Приоритеты проектов"}).press("Enter");
+  await center.locator(".center-row").filter({hasText:"Тестовая мастерская"}).press("Enter");
+  await expect(page.locator(".project-profile")).toContainText("Тестовая мастерская");
   const project=process.argv[4];
   if(project){
     const review=await browser.newPage({viewport:{width:1440,height:940}});

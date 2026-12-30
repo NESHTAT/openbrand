@@ -18,6 +18,7 @@ import Briefing,{Answer,type Reply} from "./Briefing";
 import Notifications from "./Notifications";
 import CompanyProfile from "./CompanyProfile";
 import ProjectAudit from "./ProjectAudit";
+import MonitoringCenter from "./MonitoringCenter";
 import ProjectFolder from "./ProjectFolder";
 import SectionPlate from "./SectionPlate";
 import AccountProfile from "./AccountProfile";
@@ -557,6 +558,17 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
     <>
           {notifications}
           {heading}
+          {tab===0&&list.length>0&&<MonitoringCenter uid={user.id} api={api} visit={(id,url)=>{
+            const draft=project?dirty:JSON.stringify(config)!==JSON.stringify(empty);
+            if(busy||((draft||file)&&id!==project?.id)){
+              window.open(url,"_blank","noopener");
+              return;
+            }
+            void run(async()=>{
+              if(id!==project?.id)await open(id,-1);
+              navigate(url);
+            });
+          }}/>}
         <div className="ob ob-line project-tools" data-portfolio={tab===0||undefined}>
           {project && tab!==0 && tab!==14 && (
             <span className="monitor-status" data-live={!!project.active}>

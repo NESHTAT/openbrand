@@ -21,9 +21,34 @@ SUMMARY = (
     + """
 ), selected as (
     select * from visible where :all_ids or id=any(cast(:ids as int[]))
+), cases as (
+    select i.id,i.project,v.subject,i.title,i.status,i.due,i.responded,
+           i.responded is null and i.due<statement_timestamp() as overdue,
+           coalesce(not u.blocked and not u.pending and u.role in ('super','admin','manager','analyst')
+             and (u.id=v.owner or g.access='operator'),false) as available,
+           coalesce(i.assignee=:uid,false) as assigned_to_me
+    from selected v join ob_incidents i on i.project=v.id and i.closed is null
+    left join users u on u.id=i.assignee
+    left join ob_project_access g on g.project=i.project and g.uid=i.assignee and g.token is null
+), workload as (
+    select project,count(*) as incidents,count(*) filter(where overdue) as overdue,
+           count(*) filter(where assigned_to_me and available) as mine,
+           min(due) filter(where responded is null) as earliest_due,
+           count(*) filter(where not available) as needs_assignment
+    from cases group by project
+), tickets as (
+    select id,project,subject,title,status,due,responded,overdue,available,
+           assigned_to_me and available as mine
+    from cases where :queue='all' or (:queue='mine' and assigned_to_me and available)
+        or (:queue='overdue' and overdue) or (:queue='unassigned' and not available)
+        or (:queue='working' and status='working')
+), ticket_page as (
+    select * from tickets order by overdue desc,available,responded is not null,due,id
+    limit :size offset :offset
 ), live as (
     select v.id,v.subject,v.version,v.active,v.access,
-           q.incidents,q.overdue,q.needs_assignment,q.mine,q.earliest_due,
+           coalesce(q.incidents,0) as incidents,coalesce(q.overdue,0) as overdue,
+           coalesce(q.needs_assignment,0) as needs_assignment,coalesce(q.mine,0) as mine,q.earliest_due,
            r.id as run,r.created as last_run,c.id as incident,c.status as incident_status,
            case when not v.active then 'paused'
                 when v.failures>0 or r.created<statement_timestamp()-make_interval(secs=>v.minutes*90)
@@ -31,19 +56,7 @@ SUMMARY = (
                 when r.id is null then 'no_runs' else r.state end as state,
            r.kinds,r.story_level
     from selected v
-    cross join lateral (
-        select count(*) as incidents,
-               count(*) filter(where i.responded is null and i.due<statement_timestamp()) as overdue,
-               count(*) filter(where i.assignee=:uid and u.role in ('super','admin','manager','analyst')
-                   and (u.id=v.owner or g.access='operator')) as mine,
-               min(i.due) filter(where i.responded is null) as earliest_due,
-               count(*) filter(where not coalesce(not u.blocked and not u.pending
-                   and u.role in ('super','admin','manager','analyst')
-                   and (u.id=v.owner or g.access='operator'),false)) as needs_assignment
-        from ob_incidents i left join users u on u.id=i.assignee
-        left join ob_project_access g on g.project=i.project and g.uid=i.assignee and g.token is null
-        where i.project=v.id and i.closed is null
-    ) q
+    left join workload q on q.project=v.id
     left join lateral (
         select id,created,coalesce(result->'signal'->>'status','incomplete') as state,
                coalesce(result->'signal'->'kinds','[]'::jsonb) as kinds,
@@ -86,7 +99,11 @@ select statement_timestamp() as as_of,count(*) as projects,count(*) filter(where
        count(*) filter(where state<>'evaluated') as unevaluated,
        coalesce(sum(incidents),0)::bigint as incidents,coalesce(sum(overdue),0)::bigint as overdue,
        coalesce(sum(mine),0)::bigint as mine,coalesce(sum(needs_assignment),0)::bigint as needs_assignment,
-       (select count(*) from filtered) as matched,
+        (select count(*) from filtered) as matched,
+        (select count(*) from tickets) as ticket_count,
+        (select count(*) from cases where status='working') as working,
+        (select jsonb_agg(ticket_page order by overdue desc,available,responded is not null,due,id)
+         from ticket_page) as tickets,
        (select jsonb_agg(page order by rank,earliest_due nulls last,id) from page) as items
 from ranked"""
 )
@@ -110,6 +127,7 @@ def register(router, User, DB, limit):
         db: DB,
         ids: Annotated[list[int] | None, Query(max_length=30)] = None,
         focus: Literal["all", "urgent", "mine", "active", "signals", "overdue", "gaps", "unassigned"] = "all",
+        queue: Literal["off", "all", "mine", "overdue", "unassigned", "working"] = "off",
         size: int = Query(20, ge=1, le=50),
         offset: int = Query(0, ge=0, le=2147483647),
     ):
@@ -124,6 +142,7 @@ def register(router, User, DB, limit):
                 ids=ids or [],
                 all_ids=ids is None,
                 focus=focus,
+                queue=queue,
                 size=size,
                 offset=offset,
             )[0]
@@ -133,6 +152,9 @@ def register(router, User, DB, limit):
         items = summary.pop("items") or []
         matched = summary.pop("matched")
         stamp = summary.pop("as_of")
+        tickets = summary.pop("tickets") or []
+        ticket_count = summary.pop("ticket_count")
+        working = summary.pop("working")
         for item in items:
             rank = item.pop("rank")
             priority, action, path = NEXT[rank]
@@ -150,6 +172,9 @@ def register(router, User, DB, limit):
         return {
             "as_of": stamp,
             "summary": summary,
+            "working": working,
+            "tickets": tickets,
+            "ticket_count": ticket_count,
             "focus": focus,
             "matched": matched,
             "items": items,

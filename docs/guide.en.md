@@ -114,6 +114,12 @@ Suggestions are local. They stop above 500 reviewed posts and check up to 500 re
 
 **Время реакции** (Response time). The period is based on creation time. Starting work or dismissing a case counts as the first response. The on-time share includes unanswered overdue cases in its denominator. The median covers actual responses only.
 
+## Monitoring center
+
+1. Open **Проекты → Центр мониторинга** (Projects → Monitoring center). **Приоритеты проектов** (Project priorities) lists projects with overdue responses first, then urgent signals. Select a row to follow the recommended action. Signals reflect the latest scheduled collection for the current version. Projects with insufficient data count toward incomplete assessments.
+2. **Общая очередь** (Shared queue) includes active incidents across all versions of accessible projects, including paused ones. Filter by **Мои инциденты** (Mine), **Просроченные** (Overdue), **Нужен ответственный** (Needs assignment) or **В работе** (In progress). Overdue means a first response is still missing after the deadline. Project roles govern changes.
+3. **Обновить сводку** (Refresh summary) checks data and access again. Filters and pagination affect only the list. **Скачать итоги в TXT** (Download totals) saves the timestamp and aggregate counts across all accessible projects without case titles or post texts.
+
 ## Project audit
 
 Expand **Аудит проекта** (Project audit) in Overview. Select 1, 7 or 30 days for collection history, posts and search queries. Risk status and the incident queue reflect the time of the check.

@@ -1,0 +1,33 @@
+.monitor-center{container-type:inline-size;margin:12px 0 24px;border-block:1px solid var(--app-rule);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.shell .workspace .monitor-center :is(button,select,a){
+  max-width:100%;min-height:44px;width:auto;white-space:normal;margin:0;
+  border:1px solid var(--app-rule);background:none;color:var(--fg);padding:10px 14px;
+  font:500 15px/1.45 var(--ob-sans);border-radius:var(--action-radius);box-shadow:none;
+}
+.shell .workspace .monitor-center :is(.center-row,.center-toggle){
+  display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;
+  padding:14px 0;border:0;border-radius:0;font-size:17px;gap:12px
+}
+.center-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.center-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:12px 0}
+.shell .workspace .monitor-center a{display:inline-flex;align-items:center;color:var(--app-accent);padding-inline:0;border:0}
+.shell .workspace .monitor-center button:is([aria-pressed=true],:hover:not(:disabled)){color:var(--app-accent);background:var(--app-active)}
+.shell .workspace .monitor-center :is(button,a,select):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+.center-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}
+.center-stats div{border-top:1px solid var(--app-rule);padding-top:10px}
+.center-stats dt{min-height:3.1em}
+.shell .workspace .center-row small{letter-spacing:normal}
+.center-stats dd{margin:4px 0 0;font:550 28px/1.25 var(--ob-sans)}
+.monitor-center :is(small,p,time,dt){display:block;font:400 14px/1.55 var(--ob-sans);color:var(--app-muted);max-width:85ch}
+.shell .workspace .monitor-center .center-row{display:grid;grid-template-columns:1fr 1.5fr 1fr;border-top:1px solid var(--app-rule);font-size:15px}
+.monitor-center .center-row strong{color:var(--app-accent)}
+@container (max-width:660px){
+  .center-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shell .workspace .monitor-center .center-row{grid-template-columns:minmax(0,1fr);gap:6px}
+  .shell .workspace .monitor-center .center-tools :is(button,select){width:100%;font-size:16px}
+}
+@container (min-width:330px){.center-stats dt{min-height:0}}
+@media(prefers-reduced-motion:no-preference){
+  .monitor-center button{transition:background-color .15s,color .15s}
+  .center-toggle svg{transition:transform .15s}
+}
