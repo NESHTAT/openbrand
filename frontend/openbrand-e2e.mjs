@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import {readFile} from "node:fs/promises";
 const url = `http://127.0.0.1:${process.argv[2]}`;
 const browser = await chromium.launch();
 try {
@@ -415,7 +416,7 @@ try {
   const voice=page.locator(".voice-desk");
   await expect(voice).toContainText("В выборке нет подходящих сравнений");
   await page.route("**/api/v1/openbrand/projects/*/discoveries?days=30",route=>route.fulfill({json:{
-    version:1,status:"partial",candidates:[{name:"Маяк",hosts:2,mentions:2,novelty:"unknown",
+    version:1,status:"partial",stories:[],radar:{themes:[],organizations:[]},candidates:[{name:"Маяк",hosts:2,mentions:2,novelty:"unknown",
       examples:[{host:"news.example",link:"javascript:void(0)",excerpt:"Тестовая мастерская или Маяк"}]}]
   }}),{times:1});
   await voice.getByRole("button",{name:"30 дн."}).press("Enter");
@@ -679,6 +680,34 @@ try {
     await review.goto(`${url}/mentions?project=${project}`);
     await expect(posts).toHaveCount(5);
     await expect(review.locator(".rating")).toHaveCount(0);
+    await review.goto(`${url}/projects`);
+    await review.locator(".project-cover").filter({hasText:"Север"}).click();
+    await expect(review.locator(".project-profile")).toContainText("Север");
+    await review.getByRole("navigation").getByRole("link",{name:"Конкуренты",exact:true}).click();
+    const desk=review.locator(".voice-desk");
+    await desk.getByRole("button",{name:"1 дн."}).press("Enter");
+    await desk.getByRole("button",{name:/Контур · №/}).press("Enter");
+    const brief=desk.locator(".voice-brief");
+    await expect(brief).toContainText("Индекс: -10");
+    await brief.locator("summary").filter({hasText:"Общих текстов: 1"}).press("Enter");
+    await expect(brief.getByText(/Север ремонт моста/)).toBeVisible();
+    await expect(brief).toContainText("Общих лент: 1");
+    await expect(desk).toContainText("Впервые за два периода");
+    const fileReady=review.waitForEvent("download");
+    await brief.getByText("Скачать TXT").click();
+    const copy=await readFile(await (await fileReady).path(),"utf8");
+    expect(copy).toContain("Индекс: -10");
+    expect(copy).toContain("Проверить сюжет:");
+    expect(copy).not.toContain("Листва");
+    for(const width of [1440,375,320]){
+      await review.emulateMedia({colorScheme:width===320?"dark":"light",reducedMotion:width===320?"reduce":"no-preference"});
+      await review.setViewportSize({width,height:900});
+      expect(await review.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if(process.env.OB_VOICE_SHOTS)await brief.screenshot({path:`${process.env.OB_VOICE_SHOTS}/${width}.png`,animations:"disabled"});
+    }
+    await desk.getByRole("button",{name:"7 дн."}).press("Enter");
+    await expect(brief).toContainText("неполный период");
+    await expect(brief).not.toContainText("Индекс: -10");
     await review.close();
   }
 } finally {

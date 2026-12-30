@@ -82,6 +82,13 @@ The latest risk check compares two pairs of collections within 24 hours independ
 
 Local rules v2 distinguish Russian phrases such as «из-за сбоев» (due to outages) and «без сбоев» (without outages). Check the context of dictionary-based labels. Existing assessments are not recalculated.
 
+## Executive brief
+
+1. In **Конкуренты** (Competitors), select one to four additional projects and 1, 7 or 30 complete UTC days. Choose **Скачать TXT** (Download TXT) for selected project metrics, caveats and overlaps without full post texts.
+2. The index ranges from −100 to +100: 100 × (positive − negative) / (positive + negative + neutral). It requires full coverage and at least ten such posts. A change in points requires both periods to qualify. This is a review signal, not proof of a crisis.
+3. Expand a pair under **Пересечения повестки** (Shared coverage). Exact texts count separately. Similar stories use up to 250 recent posts per project, excluding exact matches. Up to five stories appear per pair. Among those shown, the brief highlights the story with the most negative posts, if any. Check examples and compare negative shares on identical fixed feeds.
+4. **Повестка текущего проекта** (Current project coverage) shows recurring stories, topics and organizations. Novelty requires two complete, untruncated periods of up to 500 posts each. Mentions do not confirm partnerships or competition.
+
 ## Optimize a strategy
 
 1. As owner, open **Поисковые запросы → Оптимизация стратегии** (Search queries → Strategy optimization). Choose queries, exclusions or both and select **Рассчитать план** (Calculate plan). The check covers all online posts in the current version. Above 500 posts, planning stops. Query removal uses 30 days of search results.

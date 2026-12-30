@@ -4938,6 +4938,29 @@ class Platform(unittest.TestCase):
                 )])
                 with self.engine.begin() as db:
                     collect(db, sql(db, CURRENT + " where p.id=:id", id=sample["id"]).mappings().one())
+                from openbrand_core.search.strategy import fingerprint
+                brands = ["Север", "Контур"]
+                ids = [self.post(BASE, subject=name, interval=1440, notify="off",
+                    sources=[{"kind":"rss","approved":True,"url":"https://synthetic.example/rss"}])["id"]
+                    for name in brands]
+                with self.engine.begin() as db:
+                    sql(db, "update ob_strategies set created=now()-interval '10 days' where project=any(:ids)",ids=ids)
+                    sql(db, """insert into ob_runs(project,version,trial,created,result)
+                        select pid,1,false,date_trunc('day',now(),'UTC')-n*interval '24 hours'+interval '1 hour',
+                        '{"sources":[{"kind":"rss"}],"signal":{"status":"evaluated"}}'::jsonb
+                        from generate_series(1,2) n cross join unnest(cast(:ids as int[])) pid""", ids=ids)
+                    for pid,name in zip(ids,brands):
+                        texts = ["Общая публикация о городской выставке",
+                                 f"{name} ремонт моста перекрытие движения утром",
+                                 f"{name} ремонт моста перекрытие движения вечером",
+                                 *[f"{name} новость {i}" for i in range(7)]]
+                        for i,body in enumerate(texts):
+                            item = {"source":"https://synthetic.example/rss","body":body,
+                                    "link":f"https://news{i%2}.example/story",
+                                    "sentiment":"negative" if i==1 and pid==ids[0] else "neutral"}
+                            sql(db, """insert into ob_mentions(project,version,fingerprint,created,item)
+                                values(:pid,1,:fp,date_trunc('day',now(),'UTC')-interval '12 hours',cast(:item as jsonb))""",
+                                pid=pid, fp=fingerprint(body), item=json.dumps(item))
                 fetch.return_value = json.dumps([{"body": "Второй проект запуск"}])
                 subprocess.run(
                     ["node", "openbrand-e2e.mjs", str(sock.getsockname()[1]), self.main.COOKIE, str(sample["id"])],
