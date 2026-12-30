@@ -22,7 +22,7 @@ const labels:Record<string,string>={
   volume_spike:"Всплеск публикаций",negative_shift:"Скачок доли негатива",
   persistent_negative_shift:"Устойчивый рост негатива",accelerating_story:"Ускорение негативного сюжета"
 };
-const describe=(key:string)=>labels[key]??"Недостаточно данных.";
+export const describe=(key:string)=>labels[key]??"Недостаточно данных.";
 
 function Evidence({items}:{items:Example[]}){
   return <>{items.map(item=>{

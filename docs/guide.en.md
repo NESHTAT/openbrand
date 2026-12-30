@@ -114,6 +114,14 @@ Suggestions are local. They stop above 500 reviewed posts and check up to 500 re
 
 **Время реакции** (Response time). The period is based on creation time. Starting work or dismissing a case counts as the first response. The on-time share includes unanswered overdue cases in its denominator. The median covers actual responses only.
 
+## Project audit
+
+Expand **Аудит проекта** (Project audit) in Overview. Select 1, 7 or 30 days for collection history, posts and search queries. Risk status and the incident queue reflect the time of the check.
+
+1. Start with **Срочно** (Urgent). Open overdue cases or the incident linked to a signal. **Нужен ответственный** (Needs assignment) includes active cases whose assignee has lost access.
+2. Follow a source recommendation. Diagnostics keeps the period and opens the first identified connection. Check the error before changing settings. Your project role determines which actions are available.
+3. Select **Повторить аудит** (Run again) after making changes. **Скачать аудит в TXT** (Download audit as TXT) saves metrics, recommendations and limitations without post texts. The audit covers up to 50 collections, 500 online posts and 120 collections for query analysis. No recommendations does not guarantee complete monitoring.
+
 ## Source diagnostics
 
 1. In **Источники** (Sources), select 1, 7 or 30 days. **Обновить диагностику** (Refresh diagnostics) reads up to 50 recent scheduled collections for the current version without contacting websites. Trials, imports and draft edits are excluded.

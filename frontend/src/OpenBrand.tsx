@@ -17,6 +17,7 @@ import VoiceDesk from "./VoiceDesk";
 import Briefing,{Answer,type Reply} from "./Briefing";
 import Notifications from "./Notifications";
 import CompanyProfile from "./CompanyProfile";
+import ProjectAudit from "./ProjectAudit";
 import ProjectFolder from "./ProjectFolder";
 import SectionPlate from "./SectionPlate";
 import AccountProfile from "./AccountProfile";
@@ -209,7 +210,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const cache=useQueryClient();
   const tab=paths.indexOf(loc.pathname);
   const storageKey=`openbrand:project:${user.id}`;
-  const scoped=tab===1||tab===3||tab===4||tab===5||tab===8;
+  const scoped=[1,3,4,5,7,8,12].includes(tab);
   const requested=scoped?new URLSearchParams(loc.search).get("project"):null;
   function go(next:number){navigate(paths[next]);setError("")}
   const [list, setList] = useState<Row[]>([]),
@@ -610,6 +611,8 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
         {busy && <p role="status">Обработка…</p>}
         {error && <p role="alert">{error}</p>}
         {project&&tab===1&&<>
+          <ProjectAudit key={`${path}:${project.version}`} api={api} project={project.id}
+            version={project.version} subject={project.config.subject}/>
           <CompanyProfile key={`${project.id}:${project.version}`} project={project} api={api}
             summary={config=><ProfileSummary config={config}/>}/>
           {overview(project)}

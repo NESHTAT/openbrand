@@ -1,0 +1,33 @@
+.shell .workspace .project-audit {
+  container-type:inline-size;
+  margin:16px 0;padding:0;
+  background:none;border:0;border-block:1px solid var(--app-rule);border-radius:0;box-shadow:none;
+  line-height:1.55;overflow-wrap:anywhere;font-size:15px;
+}
+.project-audit summary{cursor:pointer;padding:14px 0}
+.project-audit summary span{color:var(--app-accent);margin-inline-start:18px}
+.project-audit p{color:var(--app-muted);max-width:80ch;margin:10px 0}
+.audit-tools{display:flex;flex-wrap:wrap;gap:8px 14px}
+.shell .workspace .project-audit :is(button,select,a){
+  min-height:44px;width:auto;max-width:100%;margin:0;white-space:normal;
+}
+.shell .workspace .project-audit :is(button,select){
+  background:var(--surface);color:var(--fg);border:1px solid var(--app-rule);
+  border-radius:var(--action-radius);padding:10px 14px;font-size:16px;
+}
+.shell .workspace .project-audit a{color:var(--app-accent);display:inline-flex;align-items:center}
+.audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:10px 28px;margin-block:18px}
+.shell .workspace .project-audit .audit-row{
+  display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 14px;
+  padding:12px 0;border-top:1px solid var(--app-rule);text-decoration:none;
+}
+.audit-row strong{color:var(--fg)}
+.project-audit :is(a,button,summary):hover{background:var(--app-active)}
+.project-audit :is(a,button,summary,select):focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+@container (max-width:560px){
+  .project-audit summary span{display:block;margin:4px 0 0}
+  .shell .workspace .project-audit .audit-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .project-audit :is(a,button,summary){transition:background-color .15s}
+}
