@@ -8,6 +8,7 @@ import {
 import "./openbrand.css";
 import ProjectFeed from "./ProjectFeed";
 import QualityDesk from "./QualityDesk";
+import StrategyPlan from "./StrategyPlan";
 import Incidents,{IncidentNotice} from "./Incidents";
 import {SourceCandidates,SourceReview} from "./SourceReview";
 import InsightMetrics,{ReportShelf} from "./InsightMetrics";
@@ -334,7 +335,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
         readOnly={!canConfigure}
         placeholder={k==="goals"?"Например, отслеживать отзывы о продукте":undefined}
         value={(config[k] || []).join("\n")}
-        onChange={(e) => change({ [k]: e.target.value.split("\n") })}
+        onChange={(e) => change({ [k]: e.target.value ? e.target.value.split("\n") : [] })}
       />
     </label>
   );
@@ -780,6 +781,14 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
               {tab===5&&project&&<QualityDesk api={api} key={`${project.id}:${project.version}`}
                 project={project.id} version={project.version} draft={config.exclude??[]}
                 add={canEditProject?term=>change({exclude:[...(config.exclude??[]),term]}):undefined}/>}
+              {tab===5&&project&&canEditProject&&<StrategyPlan key={`${path}:${project.version}`}
+                api={api} path={path} version={project.version} blocked={dirty||!!file}
+                apply={approval=>void run(async()=>{
+                  await api(`${path}/optimization/apply`,approval);
+                  await open(project.id,5);
+                  await refresh();
+                })}
+                restore={()=>command("rollback",{revision:project.version-1})}/>}
               {[5, 6].includes(tab) && (
                 <section className="ob-card query-editor">
                   <h2>Условия отбора <small>{(config.queries||[]).filter((q:string)=>q.trim()).length} / 60</small></h2>
@@ -1010,9 +1019,11 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
                   v{v.version} · {v.subject} · {date(v.created)}　
                   {v.version !== project.version && (
                     <button
-                      onClick={() =>
-                        command("rollback", { revision: v.version })
-                      }
+                      disabled={dirty||!!file}
+                      onClick={() =>{
+                        if(window.confirm(`Восстановить настройки версии ${v.version} в новой версии и приостановить мониторинг?`))
+                          command("rollback", { revision: v.version });
+                      }}
                     >
                       <RotateCcw size={16} aria-hidden="true"/> Восстановить
                     </button>

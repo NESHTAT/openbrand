@@ -82,6 +82,13 @@ The latest risk check compares two pairs of collections within 24 hours independ
 
 Local rules v2 distinguish Russian phrases such as «из-за сбоев» (due to outages) and «без сбоев» (without outages). Check the context of dictionary-based labels. Existing assessments are not recalculated.
 
+## Optimize a strategy
+
+1. As owner, open **Поисковые запросы → Оптимизация стратегии** (Search queries → Strategy optimization). Choose queries, exclusions or both and select **Рассчитать план** (Calculate plan). The check covers all online posts in the current version. Above 500 posts, planning stops. Query removal uses 30 days of search results.
+2. Review the examples. Changes affecting relevant or unreviewed posts are skipped. Archive results cannot predict future retrieval. Finish any draft or pending file import. Confirm **Применить план и приостановить** (Apply plan and pause) to create a version. Recalculate if the data changed.
+3. Run a trial and start monitoring. Compare 1, 7 or 30 days before the change with the same duration from first start. Both periods need full coverage and at least five ratings each covering at least half the posts. The range reflects all possible ratings of remaining posts. Differences do not establish cause.
+4. **Вернуть настройки версии** (Restore version settings) creates another paused version, preserving the archive. Other versions are in strategy history.
+
 ## Reduce noise
 
 1. In Mentions, filter by **Без оценки** (Unreviewed). Project owners can mark posts **По теме** (Relevant) or **Не по теме** (Irrelevant). Select the same rating again to clear it. Ratings do not change sentiment or remove posts. Suggestions require at least two of each rating on online posts from the current version. Imports are excluded.
