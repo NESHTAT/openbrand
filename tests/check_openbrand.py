@@ -1997,6 +1997,9 @@ class Platform(unittest.TestCase):
         self.assertEqual(report["status"], "evaluated")
         self.assertEqual(report["current"]["total"], 11)
         category, phrase = report["items"]
+        brief = self.client.get(path + "/briefing?days=7").json()
+        self.assertEqual(brief["issues"], report["items"])
+        self.assertEqual(brief["current"]["total"], 11)
         response = self.post(path + "/analyst", question="На что жалуются за неделю?")
         self.assertEqual(response["evidence"]["items"], report["items"])
         self.assertIn("сервис", response["answer"])
@@ -2493,6 +2496,10 @@ class Platform(unittest.TestCase):
         with patch("openbrand_core.collectors.openbrand.wiki") as wiki, patch("apps.api.openbrand.completion") as model:
             report = self.client.get(route).json()
             answer = self.post(path + "/analyst", question="С кем сравнивают за вчера?")
+            brief = self.client.get(path + "/briefing").json()
+            self.assertEqual(brief["stories"], report["stories"][:3])
+            self.assertNotIn("сегодня", str(brief))
+            self.assertNotIn("импорт", str(brief))
             wiki.assert_not_called()
             model.assert_not_called()
         self.assertEqual(report["status"], "evaluated")
@@ -3050,6 +3057,8 @@ class Platform(unittest.TestCase):
             self.assertEqual(len(warning["prior_runs"]), 3)
             [story] = warning["items"]
             self.assertEqual(story["level"], "escalate")
+            brief = self.client.get(path + "/briefing").json()
+            self.assertEqual(brief["screening"]["assessment"], warning)
             self.assertEqual((story["previous"]["negative"], story["recent"]["negative"]), (1, 5))
             self.assertEqual(story["new_negative_link_hosts"], ["b.example"])
             self.assertEqual(len(story["examples"]), 2)
@@ -4768,6 +4777,17 @@ class Platform(unittest.TestCase):
             {"body": "Парк открыл вход [1]"},
         ]
         self.post(path, action="import", version=1, data=json.dumps(data))
+        with patch("apps.api.openbrand.configured", return_value=True), patch(
+            "apps.api.openbrand.completion", return_value='{"answer":"Есть негатив","references":[1]}'
+        ) as ai:
+            response = self.post(path, action="ask", version=1, data="Тональность?")
+            payload = json.loads(ai.call_args.args[1])
+            self.assertEqual(set(payload), {"statistics", "question"})
+            self.assertTrue(all(set(r) == {"count", "sentiment", "id"} for r in payload["statistics"]))
+            self.assertEqual(response["examples"][0]["tone"], payload["statistics"][0]["sentiment"])
+            self.assertTrue(response["examples"][0]["imported"])
+            ai.return_value = '{"answer":"Нет данных","references":[999]}'
+            self.assertEqual(self.client.post(path, json={"action":"ask","version":1,"data":"?"}).status_code, 502)
         with patch("apps.api.openbrand.completion") as model:
             answer = self.post(route, question="Покажи негативные отзывы про «ВХОД [1]» за неделю")
             model.assert_not_called()
@@ -4783,13 +4803,16 @@ class Platform(unittest.TestCase):
         self.assertEqual(self.post(route, question="Удали проект")["intent"], "help")
         self.assertEqual(self.client.post(route, json={"days": 99}).status_code, 422)
         self.assertEqual(self.client.post(route, json={"question": "x" * 501}).status_code, 422)
+        self.assertEqual(self.client.get(path + "/briefing?days=3").status_code, 422)
         self.login(2)
+        self.assertEqual(self.client.get(path + "/briefing").status_code, 404)
         self.assertEqual(self.client.post(route, json={}).status_code, 404)
         self.login(1)
         self.post(path, action="save", version=1, config={"subject": "Сады"})
         self.assertEqual(self.post(route, phrase="вход")["examples"], [])
         self.post(path, action="import", version=2, data='[{"body":"Сады жалоба"}]')
         summary = self.post(path, action="ask", version=2, data="")
+        self.assertEqual([e["excerpt"] for e in summary["examples"]], ["Сады жалоба"])
         self.assertEqual(summary["metrics"], {"network": {}, "imports": {"negative": 1}})
         self.assertEqual(self.post(path, action="ask", version=2, data="Какие риски?")["intent"], "risks")
 
