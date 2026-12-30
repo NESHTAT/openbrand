@@ -636,6 +636,29 @@ try {
     // Keep unrelated fixture projects' notifications out of the review scenario.
     await review.route("**/api/v1/openbrand/notifications",route=>route.fulfill({json:[]}));
     await review.context().addCookies([{name:process.argv[3],value:"test1",url}]);
+    await review.goto(`${url}/reports?project=${process.argv[5]}`);
+    const calendar=review.locator(".calendar-reports");
+    await expect(calendar).toContainText("упоминания +10");
+    await calendar.locator("summary").press("Enter");
+    await calendar.getByLabel("Каждый день, время UTC").fill("07:15");
+    await calendar.getByLabel("По понедельникам",{exact:true}).uncheck();
+    await calendar.getByText("Сохранить расписание").click();
+    await expect(calendar).toContainText("Расписание сохранено");
+    await review.reload();
+    await calendar.locator("summary").press("Enter");
+    await expect(calendar.getByLabel("Каждый день, время UTC")).toHaveValue("07:15");
+    await expect(calendar.getByLabel("По понедельникам",{exact:true})).not.toBeChecked();
+    for(const width of [1440,375,320]){
+      await review.emulateMedia({colorScheme:width===320?"dark":"light",reducedMotion:width===320?"reduce":"no-preference"});
+      await review.setViewportSize({width,height:900});
+      await expect.poll(()=>review.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if(process.env.OB_REPORT_SHOTS)await calendar.screenshot({path:`${process.env.OB_REPORT_SHOTS}/${width}.png`,animations:"disabled"});
+    }
+    await calendar.getByLabel("Период отчёта").selectOption("week");
+    await expect(calendar.locator("a").first()).toHaveAttribute("href",/period=week&version=1&period_end=/);
+    const saved=review.waitForEvent("download");
+    await calendar.getByText("Скачать PDF").press("Enter");
+    expect((await saved).suggestedFilename()).toMatch(/-week-\d{4}-\d\d-\d\d.pdf$/);
     await review.goto(`${url}/dashboard?project=${project}`);
     const audit=review.locator(".project-audit");
     await audit.locator("summary").press("Enter");

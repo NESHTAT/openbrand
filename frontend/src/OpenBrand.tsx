@@ -19,6 +19,7 @@ import Notifications from "./Notifications";
 import CompanyProfile from "./CompanyProfile";
 import ProjectAudit from "./ProjectAudit";
 import MonitoringCenter from "./MonitoringCenter";
+import CalendarReports from "./CalendarReports";
 import ProjectFolder from "./ProjectFolder";
 import SectionPlate from "./SectionPlate";
 import AccountProfile from "./AccountProfile";
@@ -211,7 +212,7 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
   const cache=useQueryClient();
   const tab=paths.indexOf(loc.pathname);
   const storageKey=`openbrand:project:${user.id}`;
-  const scoped=[1,3,4,5,7,8,12].includes(tab);
+  const scoped=[1,3,4,5,7,8,11,12].includes(tab);
   const requested=scoped?new URLSearchParams(loc.search).get("project"):null;
   function go(next:number){navigate(paths[next]);setError("")}
   const [list, setList] = useState<Row[]>([]),
@@ -1075,9 +1076,11 @@ export default function OpenBrand({ api, user, overview }: { api: Api; user: Row
               </>}
             </section>
           )}
-          {tab === 11 && project && (
+          {tab === 11 && project && <>
+            <CalendarReports key={`${path}:${project.version}`} path={path} version={project.version}
+              active={project.active} owner={canEditProject} api={api}/>
             <ReportShelf path={path} plain={project.config.report==="text"}/>
-          )}
+          </>}
           {tab === 14 && (
             <div className="ob-card access-summary">
               <h2><ShieldCheck size={20} aria-hidden="true"/> Роль: {user.role==="super"?"Суперадминистратор":"Администратор"}</h2>

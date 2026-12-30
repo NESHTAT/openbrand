@@ -165,13 +165,15 @@ def register_reads(router, User, DB, project, limit):
         limit(f"ob:comparison:{u['id']}", 15, 60)
         return competitive_report(db, [project(db, u, pid) for pid in ids], days, overlap)
 
-    def saved_digests(db, p, period, cap):
+    def saved_digests(db, p, period, cap, end=None):
         return (
             sql(
                 db,
                 """select summary from ob_digests where project=:pid and version=:v
                        and period=:period and period_end>now()-make_interval(days=>:days)
+                       and (cast(:until as timestamptz) is null or period_end=:until)
                        order by period_end desc limit :cap""",
+                until=end,
                 pid=p["id"],
                 v=p["version"],
                 period=period,
@@ -350,20 +352,28 @@ def register_reads(router, User, DB, project, limit):
         u: User,
         db: DB,
         period: Literal["all", "day", "week"] = "all",
+        period_end: date | None = None,
+        version: int | None = Query(None, ge=1, le=2147483647),
     ):
         from .brand_reports import MIME, render
 
         p = project(db, u, pid)
+        if version is not None and version != p["version"]:
+            raise HTTPException(409, "Версия изменилась. Откройте архив заново.")
+        if period_end and (period == "all" or version is None):
+            raise HTTPException(422, "Укажите версию и тип сводки")
         limit(f"ob:report:{u['id']}", 6, 60)
         if period == "all":
             data = overview(db, pid, examples=True)
         else:
-            summaries = saved_digests(db, p, period, 1)
+            end = datetime.combine(period_end, datetime.min.time(), UTC) if period_end else None
+            summaries = saved_digests(db, p, period, 1, end)
             if not summaries:
                 raise HTTPException(404, "Сводка за этот период ещё не сформирована")
             data = summaries[0]
         audit(db, u["id"], "ob.report." + fmt, pid)
-        name = f"openbrand-{pid}-v{p['version']}-{period}.{fmt}"
+        suffix = f"-{data['start'][:10]}" if period_end else ""
+        name = f"openbrand-{pid}-v{p['version']}-{period}{suffix}.{fmt}"
         return Response(
             render(p, period, data, fmt),
             media_type=MIME[fmt],

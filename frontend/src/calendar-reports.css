@@ -1,0 +1,16 @@
+.shell .workspace .calendar-reports{min-width:0;grid-column:1/-1;overflow-wrap:anywhere;line-height:1.55;padding-block:18px;border-block:1px solid var(--app-rule)}
+.calendar-reports p{max-width:76ch;color:var(--app-muted)}
+.calendar-reports summary{cursor:pointer;padding:12px 0;color:var(--app-accent)}
+.calendar-line{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:12px 0}
+.shell .workspace .calendar-reports :is(select,input[type=time],button,a,label){
+  display:inline-flex;align-items:center;gap:10px;width:auto;max-width:100%;min-height:44px;
+  margin:0;font:500 16px/1.45 var(--ob-sans);white-space:normal;color:var(--fg)
+}
+.shell .workspace .calendar-reports :is(select,input[type=time],button){
+  background:var(--surface);border:1px solid var(--app-rule);border-radius:var(--action-radius);padding:8px 12px
+}
+.shell .workspace .calendar-reports a{color:var(--app-accent)}
+.shell .workspace .calendar-reports input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--app-accent)}
+.shell .workspace .calendar-reports :focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+.shell .workspace .calendar-reports :is(button,a,summary):hover{background:var(--app-active)}
+@media(prefers-reduced-motion:no-preference){.calendar-reports :is(button,a,summary){transition:background-color .15s}}

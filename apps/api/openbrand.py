@@ -1,5 +1,5 @@
 import json
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import HTTPException
 from pydantic import Field, StrictInt
@@ -40,6 +40,16 @@ class Command(Strict):
 class RulePreview(Strict):
     config: MonitoringProject
     text: str = Field(min_length=1, max_length=10000)
+
+
+Minute = Annotated[StrictInt, Field(ge=0, le=1439)]
+
+
+class DigestSchedule(Strict):
+    version: StrictInt = Field(ge=1)
+    revision: StrictInt = Field(ge=0, le=2147483646)
+    day_minute: Minute | None
+    week_minute: Minute | None
 
 
 class Answer(Strict):
@@ -148,6 +158,29 @@ def register(router, User, DB, permit, limit):
     register_incident_rules(router, User, DB, owned, lock_writer, limit)
     register_report_mail(router, User, DB, owned, lock_writer, limit)
     register_team(router, User, DB, owned, lock_writer, limit)
+
+    @router.get("/openbrand/projects/{pid}/digest-schedule")
+    def read_schedule(pid: int, u: User, db: DB):
+        p = project(db, u, pid)
+        settings = rows(db, """select revision,day_minute,week_minute
+                            from ob_digest_schedule where project=:pid""", pid=pid)
+        current = settings[0] if settings else {"revision": 0, "day_minute": 0, "week_minute": 0}
+        return {"version": p["version"], **current}
+
+    @router.post("/openbrand/projects/{pid}/digest-schedule")
+    def set_schedule(pid: int, x: DigestSchedule, u: User, db: DB):
+        limit(f"ob:digest-schedule:{u['id']}", 15, 60)
+        lock_writer(db, u)
+        p = owned(db, u, pid, True)
+        revision = sql(db, "select revision from ob_digest_schedule where project=:pid", pid=pid).scalar() or 0
+        if p["version"] != x.version or revision != x.revision:
+            raise HTTPException(409, "Версия или расписание изменились. Обновите проект.")
+        sql(db, """insert into ob_digest_schedule(project,revision,day_minute,week_minute)
+                values(:pid,:revision,:day,:week) on conflict(project) do update
+                set revision=excluded.revision,day_minute=excluded.day_minute,week_minute=excluded.week_minute""",
+            pid=pid, revision=revision+1, day=x.day_minute, week=x.week_minute)
+        audit(db, u["id"], "ob.digest.schedule", pid)
+        return {**x.model_dump(), "revision": revision+1}
 
     def save(db, pid, v, config):
         sql(
