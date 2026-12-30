@@ -17,9 +17,9 @@ Say your delivery service gets 30 mentions in one morning. Here’s how to find 
 2. **[Check the timeline](docs/guide.en.md#investigate-a-signal)** to see which sites published similar stories and when.
 3. **[Compare brands](docs/guide.en.md#compare-brands)** by share of voice and sentiment. Share your findings in PDF, Excel, or Word.
 
-### Get started · [beta.12](https://github.com/NESHTAT/openbrand/releases/tag/v0.1.0-beta.12)
+### Get started · [beta.13](https://github.com/NESHTAT/openbrand/releases/tag/v0.1.0-beta.13)
 
-[Source diagnostics](docs/guide.en.md#source-diagnostics) — check collection gaps, see why a source failed and review posts that matched by name alone.
+[Project audit](docs/guide.en.md#project-audit) — find urgent issues, open the affected source or incident and download a summary for your team.
 
 OpenBrand runs on **macOS, Windows, and Linux** and stores data on your computer. The installer includes everything you need. The English guide translates the Russian interface labels.
 
