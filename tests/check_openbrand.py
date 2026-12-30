@@ -82,6 +82,7 @@ class Platform(unittest.TestCase):
                 importlib.import_module("migrations.versions.042").upgrade()
                 importlib.import_module("migrations.versions.043").upgrade()
                 importlib.import_module("migrations.versions.044").upgrade()
+                importlib.import_module("migrations.versions.045").upgrade()
             initialize_report_mail(db)
             for uid in range(1, 4):
                 sql(
@@ -2589,6 +2590,35 @@ class Platform(unittest.TestCase):
         self.assertTrue(day["brief"]["headline"])
         self.post(path,action="delete",version=1)
 
+    def test_digest_schedule(self):
+        from apps.api.digests import refresh_digests
+
+        pid=self.post(BASE,subject="Парк")["id"]
+        path=f"{BASE}/{pid}"
+        url=path+"/digest-schedule"
+        initial=self.client.get(url).json()
+        self.assertEqual(initial,dict(version=1,revision=0,day_minute=0,week_minute=0))
+        self.assertEqual(self.client.post(url,json={**initial,"day_minute":1440}).status_code,422)
+        paused=self.post(url,**{**initial,"day_minute":None,"week_minute":None})
+        self.assertEqual(self.client.post(url,json=initial).status_code,409)
+        with self.engine.begin() as db:
+            sql(db,"update ob_projects set active=true where id=:p",p=pid)
+            sql(db,"update ob_strategies set created=now()-interval '16 days' where project=:p",p=pid)
+        refresh_digests(self.engine)
+        self.assertEqual(self.client.get(path+"/digests").json()["items"],[])
+        enabled=self.post(url,**{**paused,"day_minute":0})
+        refresh_digests(self.engine)
+        [day]=self.client.get(path+"/digests").json()["items"]
+        self.assertIsNone(day["change"])
+        self.assertEqual(self.client.get(path+"/digests?period=week").json()["items"],[])
+        invite=self.post(path+"/access",uid=2,access="reader")
+        self.login(2)
+        self.post("/api/v1/openbrand/team/accept",code=invite["code"])
+        self.assertEqual(self.client.get(url).json(),enabled)
+        self.assertEqual(self.client.post(url,json=enabled).status_code,403)
+        self.login(1)
+        self.post(path,action="delete",version=1)
+
     def test_calendar_digests(self):
         from apps.api.openbrand_runs import tick
 
@@ -2681,12 +2711,23 @@ class Platform(unittest.TestCase):
         self.assertEqual(book["Показатели"]["B7"].value, week["mentions"])
         self.assertNotIn("Последние публикации", book.sheetnames)
         self.assertTrue(self.client.get(path + "/report/pdf?period=day").content.startswith(b"%PDF-"))
+        with self.engine.begin() as db:
+            sql(db,"""insert into ob_digests(project,version,period,period_end,summary)
+                select project,version,period,period_end-interval '24 hours',
+                  summary || jsonb_build_object('mentions',42,'end',summary->>'start',
+                     'start',period_end-interval '48 hours')
+                from ob_digests where project=:p and period='day'""",p=pid)
+        selected=path+"/report/xlsx?period=day&version=1&period_end="
+        old=self.client.get(selected+day["start"][:10])
+        self.assertEqual(load_workbook(BytesIO(old.content))["Показатели"]["B7"].value,42)
+        self.assertEqual(self.client.get(selected+"2000-01-01").status_code,404)
         self.assertEqual(self.client.get(endpoint + "?period=month").status_code, 422)
         self.login(2)
         self.assertEqual(self.client.get(endpoint).status_code, 404)
         self.assertEqual(self.client.get(source["evidence"]).status_code, 404)
         self.login(1)
         self.post(path, action="save", version=1, config={"subject": "Сады"})
+        self.assertEqual(self.client.get(selected+day["start"][:10]).status_code,409)
         self.assertEqual(self.client.get(endpoint).json()["items"], [])
         self.assertIsNone(self.post(path + "/analyst", intent="brief")["evidence"])
         self.post(path, action="delete", version=2)
@@ -4986,9 +5027,15 @@ class Platform(unittest.TestCase):
                             sql(db, """insert into ob_mentions(project,version,fingerprint,created,item)
                                 values(:pid,1,:fp,date_trunc('day',now(),'UTC')-interval '12 hours',cast(:item as jsonb))""",
                                 pid=pid, fp=fingerprint(body), item=json.dumps(item))
+                from apps.api.digests import refresh_digests
+                with self.engine.begin() as db:
+                    sql(db,"update ob_projects set active=true,due=now()+interval '1 day' where id=:p",p=ids[0])
+                refresh_digests(self.engine)
+                with self.engine.begin() as db:
+                    sql(db,"update ob_projects set active=false where id=:p",p=ids[0])
                 fetch.return_value = json.dumps([{"body": "Второй проект запуск"}])
                 subprocess.run(
-                    ["node", "openbrand-e2e.mjs", str(sock.getsockname()[1]), self.main.COOKIE, str(sample["id"])],
+                    ["node", "openbrand-e2e.mjs", str(sock.getsockname()[1]), self.main.COOKIE, str(sample["id"]),str(ids[0])],
                     cwd="frontend",
                     timeout=60,
                     check=True,

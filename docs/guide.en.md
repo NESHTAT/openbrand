@@ -114,6 +114,12 @@ Suggestions are local. They stop above 500 reviewed posts and check up to 500 re
 
 **Время реакции** (Response time). The period is based on creation time. Starting work or dismissing a case counts as the first response. The on-time share includes unanswered overdue cases in its denominator. The median covers actual responses only.
 
+## Scheduled reports
+
+1. Open **Отчёты → Расписание · UTC** (Reports → Schedule). Owners set separate times for yesterday’s report and Monday’s report covering the previous week. Both default to 00:00 UTC. Uncheck either to disable it. Save the schedule to apply it across strategy versions.
+2. Keep the application running and collection active. The scheduler processes the latest closed period after the specified time. It does not backfill a series of missed periods or regenerate saved reports.
+3. Select **Обновить архив** (Refresh archive), report type and date. The archive lists up to 30 reports of each type for the current version within retention. Comparing online mentions and negative posts requires two consecutive complete periods. **Скачать PDF** and **Скачать Excel** download the selected report.
+
 ## Monitoring center
 
 1. Open **Проекты → Центр мониторинга** (Projects → Monitoring center). **Приоритеты проектов** (Project priorities) lists projects with overdue responses first, then urgent signals. Select a row to follow the recommended action. Signals reflect the latest scheduled collection for the current version. Projects with insufficient data count toward incomplete assessments.

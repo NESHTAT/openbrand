@@ -212,9 +212,12 @@ def refresh_digests(engine):
                    t.period,t.period_end,now() as stamp
             from ob_projects p join ob_strategies s on s.project=p.id and s.version=p.version
             join users u on u.id=p.owner
+            left join ob_digest_schedule cfg on cfg.project=p.id
             cross join (values ('day',date_trunc('day',now(),'UTC')),
                                ('week',date_trunc('week',now(),'UTC'))) t(period,period_end)
             where p.active and not u.blocked and not u.pending
+              and (cfg.project is null or now()>=t.period_end+make_interval(mins=>
+                   case when t.period='day' then cfg.day_minute else cfg.week_minute end))
               and u.role in ('super','admin','analyst','manager')
               and s.created<t.period_end
               and t.period_end>now()-make_interval(days=>cast(s.config->>'retention' as int))

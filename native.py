@@ -103,6 +103,9 @@ def initialize(engine):
         if not sql(db, "select to_regclass('public.ob_optimizations')").scalar():
             with Operations.context(MigrationContext.configure(db)):
                 importlib.import_module("migrations.versions.044").upgrade()
+        if not sql(db, "select to_regclass('public.ob_digest_schedule')").scalar():
+            with Operations.context(MigrationContext.configure(db)):
+                importlib.import_module("migrations.versions.045").upgrade()
         initialize_report_mail(db)
         if sql(db, "select 1 from users where role='super' limit 1").scalar():
             return
