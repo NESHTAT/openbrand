@@ -1,10 +1,11 @@
 import {useInfiniteQuery} from "@tanstack/react-query";
 import {Link,useSearchParams} from "react-router-dom";
 import {overviewParams} from "./Overview";
+import {CreateIncident,incidentUrl,type Access} from "./Incidents";
 import {ArrowLeft, BellRing, ChevronDown, Inbox, X} from "lucide-react";
 
 type Post = {
-  created:string; fingerprint:string;
+  created:string; fingerprint:string;incident:number|null;
   item:{version:number;sentiment:string;alert:boolean;body:string;link:string;method:string;
     identity:string[];context:string[];evidence:string[];events:string[];categories:string[];
     regions:string[];competitors:string[]};
@@ -14,8 +15,8 @@ type Page={items:Post[];next:Cursor|null};
 const tones:Record<string,string>={negative:"Негативная",positive:"Положительная",mixed:"Смешанная",neutral:"Нейтральная"};
 const filterNames:Record<string,string>={q:"Поиск",city:"Регион",category:"Тема",day:"Дата UTC",alerts:"Уведомления",events:"Инциденты",status:"За сутки",sentiment:"Тональность"};
 
-export default function ProjectFeed({path,tab,api,version}:{
-  path:string;tab:number;api:(path:string)=>Promise<Page>;version:number;
+export default function ProjectFeed({path,tab,api,version,access}:{
+  path:string;tab:number;api:(path:string)=>Promise<Page>;version:number;access:Access;
 }){
   const [filters,setFilters]=useSearchParams();
   const back=overviewParams(filters);
@@ -67,7 +68,7 @@ export default function ProjectFeed({path,tab,api,version}:{
       <p>{tab===8?"Публикаций с метками событий пока нет.":query.size?"Нет публикаций по этим условиям.":"В проекте ещё нет публикаций."}</p>
       {tab===3&&query.size>0&&<button onClick={()=>setFilters(filters.has("project")?{project:filters.get("project")!}:{})}>Показать все публикации</button>}
     </div>}
-    {items.map(({created,item,fingerprint})=><article key={fingerprint} className="ob-item">
+    {items.map(({created,item,fingerprint,incident})=><article key={fingerprint} className="ob-item">
       <div className="post-meta post-byline">
         <span className={"tone "+item.sentiment}>{tones[item.sentiment]||item.sentiment}</span>
         <time dateTime={created}>{new Date(created).toLocaleString("ru")}</time>
@@ -90,6 +91,8 @@ export default function ProjectFeed({path,tab,api,version}:{
         </details>
         {/^https?:\/\//i.test(item.link)?<a href={item.link} target="_blank" rel="noopener noreferrer">Источник</a>:<span>Импорт файла</span>}
       </div>
+      {incident?<Link className="overview-back" to={incidentUrl(access.project,incident)}>Открыть инцидент №{incident}</Link>:
+        access.write&&item.version===version&&<CreateIncident a={access} fingerprint={fingerprint} text={item.body}/>}
     </article>)}
     {feed.hasNextPage&&<button disabled={feed.isFetchingNextPage} onClick={()=>feed.fetchNextPage()}>Ещё публикации</button>}
   </section>;

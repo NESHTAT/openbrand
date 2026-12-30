@@ -82,6 +82,16 @@ The latest risk check compares two pairs of collections within 24 hours independ
 
 Local rules v2 distinguish Russian phrases such as «из-за сбоев» (due to outages) and «без сбоев» (without outages). Check the context of dictionary-based labels. Existing assessments are not recalculated.
 
+## Review an incident
+
+1. In Mentions, select **Создать инцидент** (Create incident) under a post from the current strategy version. Describe what to check, set the first response deadline and reminder in minutes. Owners can assign an eligible project operator. Operators can assign themselves. Readers have view-only access.
+2. Open **События и инциденты** (Events and incidents). Filter by your active or overdue cases. Check the original post and choose **Взять в работу** (Start work). Reassignment does not reset the clock.
+3. Record the outcome and select **Отметить решённым** (Resolve). If the signal was unfounded, explain why and select **Отклонить инцидент** (Dismiss). Decisions appear in the history. Marking a notification as read does not close the case.
+
+**Автоматическая эскалация** (Automatic escalation). Owners can select triggers for the current strategy version. Use **Проверить на сборах** to preview matches on up to 20 past collections without creating cases. Save to apply to future scheduled collections. Clear all triggers and save to disable. Set a reminder or grouping interval to zero to disable it. Overdue cases also notify the owner in the app.
+
+**Время реакции** (Response time). The period is based on creation time. Starting work or dismissing a case counts as the first response. The on-time share includes unanswered overdue cases in its denominator. The median covers actual responses only.
+
 ## Compare sources
 
 [![Source checks in a demo project](../frontend/public/site/sources-1440-light.png)](../frontend/public/site/sources-1440-light.png)

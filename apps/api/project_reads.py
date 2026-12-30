@@ -325,6 +325,9 @@ def register_reads(router, User, DB, project, limit):
         result = rows(
             db,
             """select created,fingerprint,item,
+               (select i.id from ob_incidents i where i.project=ob_mentions.project
+                and i.version=ob_mentions.version and i.fingerprint=ob_mentions.fingerprint
+                and i.closed is null limit 1) as incident,
                (select jsonb_build_object('label',f.label,'revision',f.revision) from ob_relevance f
                 where f.project=ob_mentions.project and f.fingerprint=ob_mentions.fingerprint) as feedback
                from ob_mentions where """
