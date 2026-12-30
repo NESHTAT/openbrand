@@ -17,7 +17,9 @@ Say your delivery service gets 30 mentions in one morning. Here’s how to find 
 2. **[Check the timeline](docs/guide.en.md#investigate-a-signal)** to see which sites published similar stories and when.
 3. **[Compare brands](docs/guide.en.md#compare-brands)** by share of voice and sentiment. Share your findings in PDF, Excel, or Word.
 
-### Get started · [beta.6](https://github.com/NESHTAT/openbrand/releases/tag/v0.1.0-beta.6)
+### Get started · [beta.7](https://github.com/NESHTAT/openbrand/releases/tag/v0.1.0-beta.7)
+
+[What changed this week?](docs/guide.en.md#what-changed-this-week) Check emerging stories and complaint topics against the original posts.
 
 OpenBrand runs on **macOS, Windows, and Linux** and stores data on your computer. The installer includes everything you need. The English guide translates the Russian interface labels.
 
